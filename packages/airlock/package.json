@@ -1,0 +1,115 @@
+{
+  "name": "@j-tech-sa/airlock",
+  "version": "1.0.0",
+  "description": "J-Airlock — Sovereign Bidirectional AI Operations Airlock (Door 1 Egress, Door 2 MCP & OpenAPI, J-Sigma, J-Decision, Post-Quantum .jflight)",
+  "author": "J-Tech (Saudi Arabia)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=10.0.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "import": "./dist/schema/index.js",
+      "default": "./dist/schema/index.js"
+    },
+    "./policy": {
+      "types": "./dist/policy/index.d.ts",
+      "import": "./dist/policy/index.js",
+      "default": "./dist/policy/index.js"
+    },
+    "./recorder": {
+      "types": "./dist/recorder/index.d.ts",
+      "import": "./dist/recorder/index.js",
+      "default": "./dist/recorder/index.js"
+    },
+    "./egress": {
+      "types": "./dist/egress/index.d.ts",
+      "import": "./dist/egress/index.js",
+      "default": "./dist/egress/index.js"
+    },
+    "./proxy": {
+      "types": "./dist/proxy/index.d.ts",
+      "import": "./dist/proxy/index.js",
+      "default": "./dist/proxy/index.js"
+    },
+    "./openapi": {
+      "types": "./dist/openapi/index.d.ts",
+      "import": "./dist/openapi/index.js",
+      "default": "./dist/openapi/index.js"
+    },
+    "./report": {
+      "types": "./dist/report/index.d.ts",
+      "import": "./dist/report/index.js",
+      "default": "./dist/report/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli/index.d.ts",
+      "import": "./dist/cli/index.js",
+      "default": "./dist/cli/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "assets",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist .tsbuildinfo && tsc -p tsconfig.build.json && node scripts/copy-report-assets.mjs",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test:offline": "CUDA_VISIBLE_DEVICES=\"\" node --import ../../scripts/wan-egress-guard.mjs --test --test-concurrency=1 '.test-dist/src/**/__tests__/*.test.js' '.test-dist/tests/seam/*.test.js'",
+    "test:loopback": "CUDA_VISIBLE_DEVICES=\"\" J_AIRLOCK_ALLOW_LOOPBACK=1 node --import ../../scripts/wan-egress-guard.mjs --test --test-concurrency=1 '.test-dist/tests/wire-integration/*.test.js'",
+    "test": "rm -rf .test-dist && tsc -p tsconfig.test.json && pnpm run test:offline && pnpm run test:loopback",
+    "prepublishOnly": "node -e \"if(!/pnpm/.test(process.env.npm_execpath||'')){console.error('Publish via pnpm only.');process.exit(1)}\" && pnpm run typecheck && pnpm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "hono": "^4.13.23",
+    "yaml": "2.9.1",
+    "zod": "^4.0.0"
+  },
+  "peerDependencies": {
+    "@duckdb/node-api": "2.0.1-r.1",
+    "@j-tech-sa/decision": ">=1.1.0 <2.0.0",
+    "@j-tech-sa/decision-llama": ">=1.1.0 <2.0.0",
+    "@j-tech-sa/decision-taac": ">=1.1.0 <2.0.0",
+    "@j-tech-sa/sigma": ">=1.0.0 <2.0.0",
+    "@j-tech-sa/taac": ">=0.6.0 <1.0.0",
+    "@j-tech-sa/taac-http": ">=0.6.0 <1.0.0",
+    "@j-tech-sa/taac-mcp": ">=0.6.0 <1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@duckdb/node-api": {
+      "optional": true
+    },
+    "@j-tech-sa/decision-llama": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@j-tech-sa/decision": "1.1.0",
+    "@j-tech-sa/decision-llama": "1.1.0",
+    "@j-tech-sa/decision-taac": "1.1.0",
+    "@j-tech-sa/sigma": "1.0.0",
+    "@j-tech-sa/taac": "0.6.0",
+    "@j-tech-sa/taac-http": "0.6.0",
+    "@j-tech-sa/taac-mcp": "0.6.0",
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

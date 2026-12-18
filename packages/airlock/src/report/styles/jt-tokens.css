@@ -1,0 +1,73 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* J-Tech UI Foundation: Layer order & Carbon Black / Paper White tokens */
+
+@layer jt.tokens, jt.base, jt.chrome, jt.components;
+
+@layer jt.tokens {
+  :where(:root),
+  [data-theme="dark"],
+  [data-theme-mode="dark"],
+  :host([data-theme="dark"]),
+  :host([data-theme-mode="dark"]) {
+    --jt-bg: #000000;
+    --jt-surface: #0A0A0A;
+    --jt-surface-2: #111111;
+    --jt-active: #171717;
+    --jt-border: #1F1F1F;
+    --jt-border-strong: #2C2C2C;
+    --jt-input-bg: #0A0A0A;
+    --jt-ink: #EDEDED;
+    --jt-ink-2: #9A9A9A;
+    --jt-ink-3: #7A7A7A;
+    --jt-brand: #09C4FD;
+    --jt-brand-ink: #09C4FD;
+    --jt-brand-tint: rgba(9, 196, 253, 0.14);
+    --jt-cta-bg: #FAFAFA;
+    --jt-cta-ink: #000000;
+    --jt-crit: #E5484D;
+    --jt-crit-ink: #E5484D;
+    --jt-crit-soft: #1F0F10;
+    --jt-warn: #F5A623;
+    --jt-warn-ink: #F5A623;
+    --jt-warn-soft: #1F170A;
+    --jt-ok: #30A46C;
+    --jt-ok-ink: #30A46C;
+    --jt-ok-soft: #0C1C14;
+    --jt-muted-dot: #7A7A7A;
+    --jt-shadow-toast: 0 12px 28px rgba(0, 0, 0, 0.45);
+    --jt-shadow-floating: 0 18px 40px rgba(0, 0, 0, 0.55);
+  }
+
+  [data-theme="light"],
+  [data-theme-mode="light"],
+  :host([data-theme="light"]),
+  :host([data-theme-mode="light"]) {
+    --jt-bg: #FFFFFF;
+    --jt-surface: #FAFAFA;
+    --jt-surface-2: #F4F4F5;
+    --jt-active: #EBEBED;
+    --jt-border: #EAEAEA;
+    --jt-border-strong: #D4D4D8;
+    --jt-input-bg: #FFFFFF;
+    --jt-ink: #111111;
+    --jt-ink-2: #52525B;
+    --jt-ink-3: #71717A;
+    --jt-brand: #0284C7;
+    --jt-brand-ink: #0369A1;
+    --jt-brand-tint: rgba(9, 196, 253, 0.12);
+    --jt-cta-bg: #111111;
+    --jt-cta-ink: #FFFFFF;
+    --jt-crit: #DC2626;
+    --jt-crit-ink: #B91C1C;
+    --jt-crit-soft: #FEF2F2;
+    --jt-warn: #D97706;
+    --jt-warn-ink: #9A4407;
+    --jt-warn-soft: #FFFBEB;
+    --jt-ok: #059669;
+    --jt-ok-ink: #146C34;
+    --jt-ok-soft: #ECFDF5;
+    --jt-muted-dot: #71717A;
+    --jt-shadow-toast: 0 10px 24px rgba(0, 0, 0, 0.08);
+    --jt-shadow-floating: 0 16px 36px rgba(0, 0, 0, 0.14);
+  }
+}

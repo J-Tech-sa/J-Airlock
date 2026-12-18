@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs & tarballs
+dist/
+build/
+.test-dist/
+.tarballs/
+*.tgz
+*.tsbuildinfo
+
+# Local runtime, databases, sockets & flight bundles
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.duckdb*
+*.sock
+*.pid
+*.log
+*.tmp
+*.jflight/
+.cache/
+
+# Environment, secrets & model weights
+.env*
+!.env.example
+*.pem
+*.key
+*.gguf
+master.secret
+
+# Coverage, temp & browser test artifacts
+coverage/
+.nyc_output/
+.tmp/
+tmp/
+playwright-report/
+test-results/
+
+# OS & Editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
