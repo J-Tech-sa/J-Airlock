@@ -1,0 +1,58 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* J-Tech UI Foundation: Part 04 flat-hairline & Paper White AA bridge for @j-tech-sa/taac-ui */
+
+@layer jt.components {
+  .taac-diff-card {
+    display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0;
+    background: transparent; border: none; border-radius: 0; padding: 0; color: var(--jt-ink); text-align: start;
+  }
+  .taac-diff-header {
+    display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--jt-border); margin-bottom: 0;
+  }
+  .taac-title { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--jt-ink); }
+  .taac-summary { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--jt-ink-2); }
+  .taac-diff-changes { display: flex; flex-direction: column; gap: 6px; background: transparent; border: none; border-radius: 0; padding: 0; margin: 0; }
+  .taac-diff-changes-title { font-size: 12px; font-weight: 600; color: var(--jt-ink-2); text-transform: none; margin-bottom: 0; }
+  .taac-diff-changes-list { display: flex; flex-direction: column; gap: 0; min-width: 0; border-top: 1px solid var(--jt-border); }
+  .taac-diff-change-row {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 8px;
+    padding: 8px 0; background: transparent; border: none; border-bottom: 1px solid var(--jt-border);
+    border-radius: 0; font-size: 12px; color: var(--jt-ink); min-width: 0;
+  }
+  .taac-diff-change-row > * { min-width: 0; overflow-wrap: anywhere; }
+  .taac-diff-change-meta { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .taac-diff-change-type { font-size: 12px; font-weight: 500; color: var(--jt-ink-2); }
+  .taac-diff-change-type[data-taac-change="added"] { color: var(--jt-ok-ink); }
+  .taac-diff-change-type[data-taac-change="modified"], .taac-diff-panel-title[data-taac-diff-side="after"] { color: var(--jt-brand-ink); }
+  .taac-diff-change-type[data-taac-change="removed"] { color: var(--jt-crit-ink); }
+  .taac-receipt-bar {
+    display: flex; flex-direction: column; gap: 10px; padding: 12px;
+    background-color: var(--jt-surface); border: 1px solid var(--jt-border-strong); border-radius: 6px; color: var(--jt-ink); min-width: 0;
+  }
+  .taac-receipt-bar[data-taac-undone="true"] { border-color: var(--jt-border); }
+  .taac-receipt-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 0; }
+  .taac-receipt-meta {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px 12px; padding: 10px 0;
+    background: transparent; border: none; border-top: 1px solid var(--jt-border); border-bottom: 1px solid var(--jt-border);
+    border-radius: 0; font-family: var(--jt-font-mono); font-size: 12px; color: var(--jt-ink-2); min-width: 0;
+  }
+  .taac-receipt-meta > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .taac-receipt-meta-label, .taac-receipt-bar[data-taac-undone="true"] .taac-undo-btn { color: var(--jt-ink-2); }
+  .taac-receipt-meta bdi, .taac-receipt-meta code, .taac-receipt-meta-value {
+    color: var(--jt-ink); min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; white-space: normal;
+  }
+  .taac-badge, .taac-risk-badge, .taac-reversible-badge, .taac-pdpl-badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 4px;
+    border: 1px solid var(--jt-border); background-color: var(--jt-surface); color: var(--jt-ink-2); font-size: 12px; font-weight: 500; white-space: nowrap;
+  }
+  .taac-pdpl-badge { background-color: var(--jt-brand-tint); color: var(--jt-brand-ink); border-color: transparent; }
+  .taac-risk-badge[data-taac-risk="low"], .taac-badge[data-taac-risk="low"], [data-taac-tone="success"] { background-color: var(--jt-ok-soft); color: var(--jt-ok-ink); border-color: var(--jt-ok); }
+  .taac-risk-badge[data-taac-risk="medium"], .taac-badge[data-taac-risk="medium"], .taac-reversible-badge[data-taac-reversible="false"], [data-taac-tone="warning"] { background-color: var(--jt-warn-soft); color: var(--jt-warn-ink); border-color: var(--jt-warn); }
+  .taac-risk-badge[data-taac-risk="high"], .taac-risk-badge[data-taac-risk="critical"], .taac-badge[data-taac-risk="high"], .taac-badge[data-taac-risk="critical"], .taac-btn[data-taac-variant="danger"], [data-taac-tone="danger"] { background-color: var(--jt-crit-soft); color: var(--jt-crit-ink); border-color: var(--jt-crit); }
+  .taac-error-banner { padding: 10px 12px; border-radius: 6px; margin-bottom: 0; background-color: var(--jt-crit-soft); border: 1px solid var(--jt-crit); color: var(--jt-crit-ink); font-size: 12.5px; line-height: 1.45; }
+  .taac-primary-confirm, .taac-undo-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--jt-ctl-h); min-width: var(--jt-ctl-h); padding: 0 12px; border-radius: 6px; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .taac-primary-confirm { background-color: var(--jt-cta-bg); color: var(--jt-cta-ink); border: 1px solid var(--jt-cta-bg); }
+  .taac-undo-btn { background-color: var(--jt-surface); color: var(--jt-ink); border: 1px solid var(--jt-border-strong); }
+  [dir="rtl"] .taac-diff-card, [dir="rtl"] .taac-receipt-bar, [dir="rtl"] .taac-output-view, [dir="rtl"] .taac-summary { line-height: 1.75; }
+}

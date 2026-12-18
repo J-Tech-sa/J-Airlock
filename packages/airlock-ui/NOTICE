@@ -1,0 +1,11 @@
+J-Airlock UI (@j-tech-sa/airlock-ui)
+Copyright 2026 J-Tech (Saudi Arabia)
+
+This product includes software developed by J-Tech (https://starify.thej.sa/).
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Bundled font assets under assets/fonts/ are licensed under the SIL Open Font
+License, Version 1.1 (OFL-1.1):
+- Inter (assets/fonts/inter-latin.woff2, assets/fonts/inter-OFL.txt)
+- Alexandria (assets/fonts/alexandria-arabic.woff2, assets/fonts/alexandria-latin.woff2, assets/fonts/alexandria-OFL.txt)
+- JetBrains Mono (assets/fonts/jetbrains-mono-latin.woff2, assets/fonts/jetbrains-mono-OFL.txt)

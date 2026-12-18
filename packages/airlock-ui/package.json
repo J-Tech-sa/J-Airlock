@@ -1,0 +1,60 @@
+{
+  "name": "@j-tech-sa/airlock-ui",
+  "version": "1.0.0",
+  "description": "J-Airlock — Localhost Bilingual Operations Console (Strict CSP, Offline Assets, Zero-WAN)",
+  "author": "J-Tech (Saudi Arabia)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=10.0.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "assets",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist .tsbuildinfo && tsc -p tsconfig.build.json && node scripts/copy-ui-assets.mjs",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "rm -rf .test-dist && tsc -p tsconfig.test.json && CUDA_VISIBLE_DEVICES=\"\" J_AIRLOCK_ALLOW_LOOPBACK=1 node --import ../../scripts/wan-egress-guard.mjs --test --test-concurrency=1 '.test-dist/src/**/__tests__/*.test.js'",
+    "prepublishOnly": "node -e \"if(!/pnpm/.test(process.env.npm_execpath||'')){console.error('Publish via pnpm only.');process.exit(1)}\" && pnpm run typecheck && pnpm run build"
+  },
+  "dependencies": {
+    "hono": "^4.13.23",
+    "zod": "^4.0.0"
+  },
+  "peerDependencies": {
+    "@j-tech-sa/airlock": ">=1.0.0 <2.0.0",
+    "@j-tech-sa/taac": ">=0.6.0 <1.0.0",
+    "@j-tech-sa/taac-http": ">=0.6.0 <1.0.0",
+    "@j-tech-sa/taac-ui": ">=0.6.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@j-tech-sa/airlock": "workspace:*",
+    "@j-tech-sa/taac": "0.6.0",
+    "@j-tech-sa/taac-http": "0.6.0",
+    "@j-tech-sa/taac-mcp": "0.6.0",
+    "@j-tech-sa/taac-ui": "0.6.0",
+    "@j-tech-sa/decision": "1.1.0",
+    "@j-tech-sa/decision-taac": "1.1.0",
+    "@j-tech-sa/sigma": "1.0.0",
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

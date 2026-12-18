@@ -1,0 +1,63 @@
+{
+  "name": "@j-tech-sa/airlock-cli",
+  "version": "1.0.0",
+  "description": "J-Airlock CLI — 1-command sovereign AI operations airlock (stdio MCP proxy, demo, doctor, wrap-openapi, SIEM export, DuckDB replay, rewind, Proof Pack, loopback console)",
+  "author": "J-Tech (Saudi Arabia)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=10.0.0"
+  },
+  "bin": {
+    "j-airlock": "./dist/cli-bin.js",
+    "airlock": "./dist/cli-bin.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist .tsbuildinfo && tsc -p tsconfig.build.json && node scripts/finalize-cli-bin.mjs",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "rm -rf .test-dist && tsc -p tsconfig.test.json && CUDA_VISIBLE_DEVICES=\"\" J_AIRLOCK_ALLOW_LOOPBACK=1 node --import ../../scripts/wan-egress-guard.mjs --test --test-concurrency=1 '.test-dist/src/**/__tests__/*.test.js'",
+    "prepublishOnly": "node -e \"if(!/pnpm/.test(process.env.npm_execpath||'')){console.error('Publish via pnpm only.');process.exit(1)}\" && pnpm run typecheck && pnpm run build && node scripts/finalize-cli-bin.mjs --check"
+  },
+  "dependencies": {
+    "@j-tech-sa/airlock": "workspace:*",
+    "@j-tech-sa/airlock-ui": "workspace:*",
+    "@j-tech-sa/decision": "^1.1.0",
+    "@j-tech-sa/decision-taac": "^1.1.0",
+    "@j-tech-sa/sigma": "^1.0.0",
+    "@j-tech-sa/taac": "^0.6.0",
+    "@j-tech-sa/taac-http": "^0.6.0",
+    "@j-tech-sa/taac-mcp": "^0.6.0",
+    "@j-tech-sa/taac-ui": "^0.6.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "hono": "^4.13.23",
+    "yaml": "2.9.1",
+    "zod": "^4.0.0"
+  },
+  "optionalDependencies": {
+    "@j-tech-sa/decision-llama": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

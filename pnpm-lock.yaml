@@ -8,6 +8,7 @@ overrides:
   '@j-tech-sa/taac': file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac.tgz
   '@j-tech-sa/taac-http': file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-http.tgz
   '@j-tech-sa/taac-mcp': file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-mcp.tgz
+  '@j-tech-sa/taac-ui': file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-ui.tgz
   '@j-tech-sa/decision': file:/workspace/New-Project/J-Agent-v2/vendor/sdk/j-tech-sa-decision.tgz
   '@j-tech-sa/decision-taac': file:/workspace/New-Project/J-Agent-v2/vendor/sdk/j-tech-sa-decision-taac.tgz
   '@j-tech-sa/decision-llama': file:/workspace/New-Project/J-Agent-v2/vendor/sdk/j-tech-sa-decision-llama.tgz
@@ -24,6 +25,10 @@ overrides:
   detect-libc: 2.1.2
   '@types/node': 22.20.8
   typescript: 5.9.3
+  '@tanstack/devtools-event-client': 0.5.1
+  '@tanstack/form-core': 1.33.6
+  '@tanstack/pacer-lite': 0.1.1
+  '@tanstack/store': 0.11.3
 
 importers:
 
@@ -72,6 +77,99 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@types/node':
+        specifier: 22.20.8
+        version: 22.20.8
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/airlock-cli:
+    dependencies:
+      '@j-tech-sa/airlock':
+        specifier: workspace:*
+        version: link:../airlock
+      '@j-tech-sa/airlock-ui':
+        specifier: workspace:*
+        version: link:../airlock-ui
+      '@j-tech-sa/decision':
+        specifier: file:/workspace/New-Project/J-Agent-v2/vendor/sdk/j-tech-sa-decision.tgz
+        version: file:../J-Agent-v2/vendor/sdk/j-tech-sa-decision.tgz
+      '@j-tech-sa/decision-taac':
+        specifier: file:/workspace/New-Project/J-Agent-v2/vendor/sdk/j-tech-sa-decision-taac.tgz
+        version: file:../J-Agent-v2/vendor/sdk/j-tech-sa-decision-taac.tgz
+      '@j-tech-sa/sigma':
+        specifier: file:/workspace/New-Project/J-Sigma/.tarballs/j-tech-sa-sigma-1.0.0.tgz
+        version: file:../J-Sigma/.tarballs/j-tech-sa-sigma-1.0.0.tgz
+      '@j-tech-sa/taac':
+        specifier: file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac.tgz
+        version: file:../J-TaaC/.tarballs/j-tech-sa-taac.tgz
+      '@j-tech-sa/taac-http':
+        specifier: file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-http.tgz
+        version: file:../J-TaaC/.tarballs/j-tech-sa-taac-http.tgz
+      '@j-tech-sa/taac-mcp':
+        specifier: file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-mcp.tgz
+        version: file:../J-TaaC/.tarballs/j-tech-sa-taac-mcp.tgz(zod@4.6.7)
+      '@j-tech-sa/taac-ui':
+        specifier: file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-ui.tgz
+        version: file:../J-TaaC/.tarballs/j-tech-sa-taac-ui.tgz
+      '@modelcontextprotocol/sdk':
+        specifier: 1.32.2
+        version: 1.32.2(zod@4.6.7)
+      hono:
+        specifier: 4.13.23
+        version: 4.13.23
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: 22.20.8
+        version: 22.20.8
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+    optionalDependencies:
+      '@j-tech-sa/decision-llama':
+        specifier: file:/workspace/New-Project/J-Agent-v2/vendor/sdk/j-tech-sa-decision-llama.tgz
+        version: file:../J-Agent-v2/vendor/sdk/j-tech-sa-decision-llama.tgz
+
+  packages/airlock-ui:
+    dependencies:
+      '@j-tech-sa/taac':
+        specifier: file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac.tgz
+        version: file:../J-TaaC/.tarballs/j-tech-sa-taac.tgz
+      '@j-tech-sa/taac-http':
+        specifier: file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-http.tgz
+        version: file:../J-TaaC/.tarballs/j-tech-sa-taac-http.tgz
+      '@j-tech-sa/taac-ui':
+        specifier: file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-ui.tgz
+        version: file:../J-TaaC/.tarballs/j-tech-sa-taac-ui.tgz
+      hono:
+        specifier: 4.13.23
+        version: 4.13.23
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@j-tech-sa/airlock':
+        specifier: workspace:*
+        version: link:../airlock
+      '@j-tech-sa/decision':
+        specifier: file:/workspace/New-Project/J-Agent-v2/vendor/sdk/j-tech-sa-decision.tgz
+        version: file:../J-Agent-v2/vendor/sdk/j-tech-sa-decision.tgz
+      '@j-tech-sa/decision-taac':
+        specifier: file:/workspace/New-Project/J-Agent-v2/vendor/sdk/j-tech-sa-decision-taac.tgz
+        version: file:../J-Agent-v2/vendor/sdk/j-tech-sa-decision-taac.tgz
+      '@j-tech-sa/sigma':
+        specifier: file:/workspace/New-Project/J-Sigma/.tarballs/j-tech-sa-sigma-1.0.0.tgz
+        version: file:../J-Sigma/.tarballs/j-tech-sa-sigma-1.0.0.tgz
+      '@j-tech-sa/taac-mcp':
+        specifier: file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-mcp.tgz
+        version: file:../J-TaaC/.tarballs/j-tech-sa-taac-mcp.tgz(zod@4.6.7)
       '@types/node':
         specifier: 22.20.8
         version: 22.20.8
@@ -168,6 +266,22 @@ packages:
     version: 0.6.0
     engines: {node: '>=22.0.0'}
 
+  '@j-tech-sa/taac-ui@file:../J-TaaC/.tarballs/j-tech-sa-taac-ui.tgz':
+    resolution: {integrity: sha512-yOCdJPQp+vvA5qMCtk0WBeMtSaUrtb46utyeJZd95Fhs9hV7TIypPVQ6BmMOKqf4v80+EG1yGQV1Ale4vnCrZg==, tarball: file:../J-TaaC/.tarballs/j-tech-sa-taac-ui.tgz}
+    version: 0.6.0
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      react: ^19.0.0 || ^18.0.0
+      react-dom: ^19.0.0 || ^18.0.0
+      solid-js: ^1.9.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      solid-js:
+        optional: true
+
   '@j-tech-sa/taac@file:../J-TaaC/.tarballs/j-tech-sa-taac.tgz':
     resolution: {integrity: sha512-ZyWXIINBttnNTMmJ5+eQV3ybHILOCas4yEsYqqeDqJ6N/S0/wCQK4YOs3wP0o/jxN/yOPk9FyIvcxhOkLo04+A==, tarball: file:../J-TaaC/.tarballs/j-tech-sa-taac.tgz}
     version: 0.6.0
@@ -185,6 +299,20 @@ packages:
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
+
+  '@tanstack/devtools-event-client@0.5.1':
+    resolution: {integrity: sha512-MiBx6Ybr65MFatCnk8IJzhGxd4hvsvEap4aT0gXOC274rV4hm0UPNHxznB5KGYtu84aXrIAsJEBElqzdPe+eeg==}
+    engines: {node: '>=18'}
+
+  '@tanstack/form-core@1.33.6':
+    resolution: {integrity: sha512-kyJN+qYVIxv4dXatQzKkay++NwEDkwS2hmZe80lRGxs4i+AbWKAucbKPndYgwSczbEoZms2VRqNeR+WnM4jucg==}
+
+  '@tanstack/pacer-lite@0.1.1':
+    resolution: {integrity: sha512-y/xtNPNt/YeyoVxE/JCx+T7yjEzpezmbb+toK8DDD1P4m7Kzs5YR956+7OKexG3f8aXgC3rLZl7b1V+yNUSy5w==}
+    engines: {node: '>=18'}
+
+  '@tanstack/store@0.11.3':
+    resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
 
   '@types/node@22.20.8':
     resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
@@ -635,6 +763,12 @@ snapshots:
       - supports-color
       - zod
 
+  '@j-tech-sa/taac-ui@file:../J-TaaC/.tarballs/j-tech-sa-taac-ui.tgz':
+    dependencies:
+      '@j-tech-sa/taac': file:../J-TaaC/.tarballs/j-tech-sa-taac.tgz
+      '@tanstack/form-core': 1.33.6
+      '@tanstack/store': 0.11.3
+
   '@j-tech-sa/taac@file:../J-TaaC/.tarballs/j-tech-sa-taac.tgz':
     dependencies:
       '@standard-schema/spec': 1.1.0
@@ -663,6 +797,18 @@ snapshots:
       - supports-color
 
   '@standard-schema/spec@1.1.0': {}
+
+  '@tanstack/devtools-event-client@0.5.1': {}
+
+  '@tanstack/form-core@1.33.6':
+    dependencies:
+      '@tanstack/devtools-event-client': 0.5.1
+      '@tanstack/pacer-lite': 0.1.1
+      '@tanstack/store': 0.11.3
+
+  '@tanstack/pacer-lite@0.1.1': {}
+
+  '@tanstack/store@0.11.3': {}
 
   '@types/node@22.20.8':
     dependencies:

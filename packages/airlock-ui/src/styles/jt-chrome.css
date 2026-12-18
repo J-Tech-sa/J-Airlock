@@ -1,0 +1,145 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* J-Tech UI Foundation Chrome: Parts 01 Topbar, 02 Sidebar, 03 Statusbar, 04 Inspector */
+
+@layer jt.chrome {
+  .jt-shell {
+    display: flex; flex-direction: column; min-height: 100dvh; width: 100%; max-width: 100%;
+    background-color: var(--jt-bg); color: var(--jt-ink);
+  }
+
+  @media (min-width: 1024px) {
+    .jt-shell--console { height: 100dvh; max-height: 100dvh; overflow: hidden; }
+  }
+
+  .jt-shell-body { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .jt-main { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+  @media (min-width: 1024px) {
+    .jt-shell-body { flex-direction: row; overflow: hidden; }
+    .jt-main { overflow: hidden; }
+  }
+
+  .jt-table-scroll { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  .jt-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* Part 01: Topbar (42px) */
+  .jt-topbar {
+    flex: 0 0 auto; min-height: var(--jt-topbar-h); padding: 5px 16px;
+    background-color: var(--jt-bg); border-bottom: 1px solid var(--jt-border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+
+  .jt-topbar-start,
+  .jt-topbar-end {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%;
+  }
+
+  .jt-breadcrumb {
+    font-size: 13px; font-weight: 600; color: var(--jt-ink);
+    letter-spacing: -0.012em; min-width: 0; overflow-wrap: anywhere;
+  }
+  [dir="rtl"] .jt-breadcrumb { letter-spacing: 0; }
+
+  /* Part 02: Top-Anchored Sidebar (224px on >= 1024px) */
+  .jt-sidebar {
+    width: 100%; min-width: 0; padding: 10px;
+    background-color: var(--jt-bg); border-bottom: 1px solid var(--jt-border);
+    display: flex; flex-direction: column; justify-content: flex-start;
+  }
+
+  [data-theme="light"] .jt-sidebar,
+  [data-theme-mode="light"] .jt-sidebar,
+  :host([data-theme="light"]) .jt-sidebar,
+  :host([data-theme-mode="light"]) .jt-sidebar { background-color: var(--jt-surface); }
+
+  @media (min-width: 1024px) {
+    .jt-sidebar {
+      width: 224px; height: 100%; min-height: 0; flex-shrink: 0; overflow-y: auto;
+      border-bottom: none; border-inline-end: 1px solid var(--jt-border);
+    }
+  }
+
+  .jt-sidebar-section { display: flex; flex-direction: column; gap: 4px; }
+  .jt-sidebar-label { font-size: 12px; font-weight: 500; color: var(--jt-ink-2); padding: 4px 9px 2px; }
+  .jt-sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
+
+  .jt-sidebar-footer {
+    margin-top: auto; padding-top: 10px; border-top: 1px solid var(--jt-border);
+    display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--jt-ink-2);
+  }
+
+  .jt-nav-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+    min-height: var(--jt-nav-h); min-width: var(--jt-ctl-h); padding: 0 9px;
+    border: none; border-radius: 6px; background: transparent; color: var(--jt-ink-2);
+    font-family: inherit; font-size: 13px; font-weight: 500; text-align: start; cursor: pointer;
+    transition: background-color 100ms ease, color 100ms ease;
+  }
+  .jt-nav-item:hover { background-color: var(--jt-surface-2); color: var(--jt-ink); }
+  .jt-nav-item[data-active="true"] { background-color: var(--jt-active); color: var(--jt-ink); }
+  .jt-nav-count { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--jt-ink-2); flex-shrink: 0; }
+
+  /* Part 03: Bottom Status Bar (28px + Bottom-Start Official Logo Lockup) */
+  .jt-statusbar {
+    flex: 0 0 auto; min-height: var(--jt-statusbar-h); padding: 3px 14px;
+    background-color: var(--jt-surface); border-top: 1px solid var(--jt-border);
+    color: var(--jt-ink-2); font-size: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+
+  .jt-statusbar-meta {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    font-variant-numeric: tabular-nums; color: var(--jt-ink-2);
+  }
+
+  /* Part 04: Hideable & Resizable Right Inspector */
+  .jt-inspector {
+    width: 100%; min-width: 0; flex-shrink: 0;
+    background-color: var(--jt-bg); border-top: 1px solid var(--jt-border);
+    display: flex; flex-direction: column; transition: width 150ms ease;
+  }
+  .jt-inspector[data-size="hidden"] { display: none; }
+
+  @media (min-width: 1024px) {
+    .jt-inspector {
+      height: 100%; min-height: 0; overflow: hidden;
+      border-top: none; border-inline-start: 1px solid var(--jt-border);
+    }
+    .jt-inspector[data-size="compact"] { width: 300px; }
+    .jt-inspector[data-size="default"] { width: 368px; }
+    .jt-inspector[data-size="wide"] { width: 540px; }
+  }
+
+  .jt-inspector-bar {
+    flex: 0 0 auto; min-height: 34px; padding: 4px 12px;
+    border-bottom: 1px solid var(--jt-border); background-color: var(--jt-surface);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+  }
+
+  @media (max-width: 1023px), (pointer: coarse) {
+    .jt-inspector-bar { min-height: 44px; }
+  }
+
+  .jt-inspector-sizes { display: inline-flex; align-items: center; gap: 4px; }
+  @media (max-width: 1023px) {
+    .jt-inspector-sizes { display: none; }
+  }
+
+  .jt-inspector-tabs {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 0 12px;
+    border-bottom: 1px solid var(--jt-border); background-color: var(--jt-bg); overflow-x: auto;
+  }
+
+  .jt-inspector-body {
+    flex: 1 1 auto; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: 12px; display: flex; flex-direction: column; gap: 12px;
+  }
+
+  .jt-inspector-section { padding: 8px 0; min-width: 0; }
+
+  .jt-inspector-footer {
+    flex: 0 0 auto; padding: 10px 12px;
+    border-top: 1px solid var(--jt-border); background-color: var(--jt-surface);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+}
