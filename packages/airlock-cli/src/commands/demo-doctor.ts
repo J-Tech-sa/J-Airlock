@@ -267,7 +267,7 @@ async function runDemoUiServer(cmd: DemoCmd, deps: CliDeps): Promise<CliServerHa
         reversible: true,
         minRole: 'team',
         title: { en: 'Simulated 409 precondition state drift guard', ar: 'محاكاة حارس انحراف الحالة 409' },
-        policyLabel: { en: 'TOCTOU Drift Guard (409)', ar: 'حارس انحراف الحالة (409)' },
+        policyLabel: { en: 'State Drift Guard (409)', ar: 'حارس انحراف الحالة (409)' },
         pdplTag: { en: 'PDPL Art. 29 Masked', ar: 'مقنع وفق المادة 29' },
         errorBanner: {
           en: 'HTTP 409 ERR_DRYRUN_STATE_DRIFT blocked execution after state version changed.',
