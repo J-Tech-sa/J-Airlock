@@ -10,14 +10,6 @@ autoInstallPeers: false
 strictPeerDependencies: true
 
 overrides:
-  "@j-tech-sa/taac": "file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac.tgz"
-  "@j-tech-sa/taac-http": "file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-http.tgz"
-  "@j-tech-sa/taac-mcp": "file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-mcp.tgz"
-  "@j-tech-sa/taac-ui": "file:/workspace/New-Project/J-TaaC/.tarballs/j-tech-sa-taac-ui.tgz"
-  "@j-tech-sa/decision": "file:/workspace/New-Project/J-Agent-v2/vendor/sdk/j-tech-sa-decision.tgz"
-  "@j-tech-sa/decision-taac": "file:/workspace/New-Project/J-Agent-v2/vendor/sdk/j-tech-sa-decision-taac.tgz"
-  "@j-tech-sa/decision-llama": "file:/workspace/New-Project/J-Agent-v2/vendor/sdk/j-tech-sa-decision-llama.tgz"
-  "@j-tech-sa/sigma": "file:/workspace/New-Project/J-Sigma/.tarballs/j-tech-sa-sigma-1.0.0.tgz"
   hono: "4.13.23"
   zod: "4.6.7"
   yaml: "2.9.1"
@@ -34,3 +26,6 @@ overrides:
   "@tanstack/form-core": "1.33.6"
   "@tanstack/pacer-lite": "0.1.1"
   "@tanstack/store": "0.11.3"
+
+minimumReleaseAgeExclude:
+  - '@j-tech-sa/sigma@1.0.0'
