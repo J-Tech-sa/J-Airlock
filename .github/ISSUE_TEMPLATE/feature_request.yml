@@ -1,0 +1,39 @@
+name: Feature Request
+description: Propose an enhancement to Door 1, Door 2, policy profiles, console UI, or CLI workflows
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest improvements for **J-Airlock** (`@j-tech-sa/airlock`, `@j-tech-sa/airlock-ui`, `@j-tech-sa/airlock-cli`).
+        J-Airlock stays standalone, Apache-2.0 licensed, CPU-first (`0.0 MiB` VRAM default), and `0.0 B` default WAN egress.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What AI operations governance, reversibility, privacy, or audit gap does this address?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design
+      description: Outline the API, CLI flag, or UI behavior using synthetic examples only.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope_confirm
+    attributes:
+      label: Scope, License & Privacy Checks
+      options:
+        - label: Compatible with Apache-2.0 and permissive transitive dependencies (no GPL/LGPL/AGPL/SSPL/BSL/ELv2/RPL-1.5/MPL-2.0)
+          required: true
+        - label: Preserves 0.0 B default WAN egress and zero telemetry
+          required: true
+        - label: All included samples and identifiers are 100% synthetic and anonymized with zero real personal data or secrets (Saudi PDPL Article 29)
+          required: true

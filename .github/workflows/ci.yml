@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.9.0
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: pnpm
+
+      - name: Install dependencies (frozen, ignore-scripts)
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Verify OSS repository gates
+        run: pnpm verify:gates
+
+      - name: Verify modularity and file sizes
+        run: pnpm lint:sizes
+
+      - name: Verify acyclic architecture DAG and boundaries
+        run: pnpm lint:arch
+
+      - name: Audit SPDX headers and permissive licenses
+        run: pnpm audit:spdx
+
+      - name: Typecheck build and test projects
+        run: pnpm typecheck
+
+      - name: Build all three packages
+        run: pnpm build
+
+      - name: Verify frozen .d.ts API contract and dual tsc
+        run: pnpm verify:dts -- --check
+
+      - name: Run offline and loopback test suites
+        env:
+          CUDA_VISIBLE_DEVICES: ""
+        run: pnpm test
+
+      - name: Run 3 offline reference blueprints under WAN egress guard
+        env:
+          CUDA_VISIBLE_DEVICES: ""
+        run: |
+          set -euo pipefail
+          J_AIRLOCK_ALLOW_LOOPBACK=1 node --import ./scripts/wan-egress-guard.mjs examples/travel-expense-gcc/run.mjs --json > /dev/null
+          node --import ./scripts/wan-egress-guard.mjs examples/sme-backoffice/run.mjs --json > /dev/null
+          node --import ./scripts/wan-egress-guard.mjs examples/coding-agent-mcp/run.mjs --json > /dev/null
+
+      - name: Verify offline CLI smoke commands
+        env:
+          CUDA_VISIBLE_DEVICES: ""
+        run: |
+          set -euo pipefail
+          node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import { spawnSync } from 'node:child_process';
+          import fs from 'node:fs';
+
+          const cliPkg = JSON.parse(fs.readFileSync('packages/airlock-cli/package.json', 'utf8'));
+          const cliBin = 'packages/airlock-cli/dist/cli-bin.js';
+
+          for (const flag of ['--version', '-v']) {
+            const res = spawnSync(process.execPath, [cliBin, flag], { encoding: 'utf8' });
+            assert.equal(res.status, 0, `${flag} failed: ${res.stderr}`);
+            assert.equal(Buffer.byteLength(res.stderr, 'utf8'), 0, `${flag} emitted stderr: ${res.stderr}`);
+            assert.equal(res.stdout.trim(), cliPkg.version, `${flag} unexpected stdout: ${res.stdout}`);
+          }
+
+          const helpRes = spawnSync(process.execPath, [cliBin, '--help'], { encoding: 'utf8' });
+          assert.equal(helpRes.status, 0, `--help failed: ${helpRes.stderr}`);
+          assert.equal(Buffer.byteLength(helpRes.stderr, 'utf8'), 0, `--help emitted stderr: ${helpRes.stderr}`);
+          assert.ok(helpRes.stdout.includes('j-airlock'), 'Missing j-airlock banner in --help');
+          for (const cmd of ['demo', 'doctor', 'wrap-openapi', 'report', 'audit-verify', 'export-siem', 'replay', 'rewind', 'ui', 'proxy']) {
+            assert.ok(helpRes.stdout.includes(cmd), `Missing command ${cmd} in --help`);
+          }
+
+          const demoRes = spawnSync(process.execPath, [cliBin, 'demo', '--json'], { encoding: 'utf8' });
+          assert.equal(demoRes.status, 0, `demo --json failed: ${demoRes.stderr}`);
+          assert.equal(demoRes.stderr.includes('ERR_'), false, `demo --json emitted ERR_: ${demoRes.stderr}`);
+          const demo = JSON.parse(demoRes.stdout);
+          assert.equal(demo.ok, true, `demo --json did not return ok: true (${demoRes.stdout})`);
+
+          const doctorRes = spawnSync(process.execPath, [cliBin, 'doctor', '--json'], { encoding: 'utf8' });
+          assert.equal(doctorRes.status, 0, `doctor --json failed: ${doctorRes.stderr}`);
+          assert.equal(doctorRes.stderr.includes('ERR_'), false, `doctor --json emitted ERR_: ${doctorRes.stderr}`);
+          const doctor = JSON.parse(doctorRes.stdout);
+          assert.equal(doctor.ok, true, `doctor --json did not return ok: true (${doctorRes.stdout})`);
+          EOF
+
+      - name: Pack and audit all 3 deterministic release tarballs
+        run: |
+          set -euo pipefail
+          pnpm pack:release -- --skip-build
+          pnpm verify:gates

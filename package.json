@@ -14,7 +14,9 @@
     "lint:sizes": "node scripts/lint-file-sizes.mjs",
     "lint:arch": "node scripts/lint-architecture.mjs",
     "audit:spdx": "node scripts/audit-spdx.mjs",
-    "verify:dts": "node scripts/verify-dts-contract.mjs"
+    "verify:dts": "node scripts/verify-dts-contract.mjs",
+    "verify:gates": "node scripts/verify-oss-gates.mjs",
+    "pack:release": "node scripts/pack-release.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

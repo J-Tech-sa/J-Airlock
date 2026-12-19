@@ -1,5 +1,180 @@
 J-Airlock CLI (@j-tech-sa/airlock-cli)
 Copyright 2026 J-Tech (Saudi Arabia)
 
-This product includes software developed by J-Tech (https://starify.thej.sa/).
-Licensed under the Apache License, Version 2.0 (see LICENSE).
+This product includes software developed by J-Tech (Saudi Arabia)
+(https://github.com/J-Tech-sa/J-Airlock and https://starify.thej.sa/),
+licensed under the Apache License, Version 2.0 (see the LICENSE file or
+https://www.apache.org/licenses/LICENSE-2.0).
+
+-------------------------------------------------------------------------------
+Brand & Trademark Notice (Apache License, Version 2.0, Section 6)
+-------------------------------------------------------------------------------
+
+The marks and names "J-Tech", "J-Airlock", "J-TaaC", "J-Decision", "J-Sigma",
+"J-Agent", "J-Star", and "J-Cyber" are trademarks and brand identifiers of
+J-Tech (Saudi Arabia) and must always be written in English Latin letters across
+all code, package metadata, documentation, user interfaces, receipts, and logs.
+The Apache License, Version 2.0 does not grant permission to use these trade
+names, trademarks, service marks, or product names except as required for
+reasonable and customary use in describing the origin of the Work and
+reproducing the content of this NOTICE file.
+
+-------------------------------------------------------------------------------
+Third-Party Runtime, Peer & Optional Dependencies Notice
+-------------------------------------------------------------------------------
+
+@j-tech-sa/airlock-cli bundles direct runtime dependencies for one-command
+npx / pnpm dlx execution on Node.js >= 22.18.0 (@j-tech-sa/decision-llama is
+optional; @duckdb/node-api flows optionally through @j-tech-sa/sigma).
+
+Internal workspace dependencies (rewritten to ^1.0.0 when packed):
+   - @j-tech-sa/airlock (^1.0.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+   - @j-tech-sa/airlock-ui (^1.0.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+
+1. Direct Runtime Dependencies
+   - @modelcontextprotocol/sdk (1.32.2) — License: MIT — Copyright (c) 2024 Anthropic, PBC
+   - hono (4.13.23) — License: MIT — Copyright (c) 2021 - present, Yusuke Wada and Hono contributors
+   - yaml (2.9.1) — License: ISC — Copyright Eemeli Aro <eemeli@gmail.com>
+   - zod (4.6.7) — License: MIT — Copyright (c) 2025 Colin McDonnell
+
+2. J-Tech Sibling Packages (Apache-2.0)
+   - @j-tech-sa/decision (1.1.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+     Calibration, conformal, and OOD decision engine.
+   - @j-tech-sa/decision-llama (1.1.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+     Optional local CUDA J-Decision-4B backend.
+   - @j-tech-sa/decision-taac (1.1.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+     ShadowOverrideLogger, verifyMlDsa65, and canonical PdplUnmaskedPiiError.
+   - @j-tech-sa/sigma (1.0.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+     Sigma-to-OCSF 6-dialect compiler and SQLite/DuckDB evaluators.
+   - @j-tech-sa/taac (0.6.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+     defineTool, definePort, PiiSessionVault, and runtime primitives.
+   - @j-tech-sa/taac-http (0.6.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+     REST proxy and Hono HTTP adapter.
+   - @j-tech-sa/taac-mcp (0.6.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+     MCP gateway and stdio/HTTP adapters.
+   - @j-tech-sa/taac-ui (0.6.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+     Headless theme CSS generator and UI masking helpers (airlock-ui / airlock-cli only).
+
+3. Optional Dependency & Platform Bindings
+   - @duckdb/node-api (2.0.1-r.1) — License: MIT — Copyright 2018-2025 Stichting DuckDB Foundation
+   - @duckdb/node-bindings (2.0.1-r.1) — License: MIT — Copyright 2018-2025 Stichting DuckDB Foundation
+   - @duckdb/node-bindings-darwin-arm64 (2.0.1-r.1) — License: MIT — Copyright 2018-2025 Stichting DuckDB Foundation
+   - @duckdb/node-bindings-darwin-x64 (2.0.1-r.1) — License: MIT — Copyright 2018-2025 Stichting DuckDB Foundation
+   - @duckdb/node-bindings-linux-arm64 (2.0.1-r.1) — License: MIT — Copyright 2018-2025 Stichting DuckDB Foundation
+   - @duckdb/node-bindings-linux-arm64-musl (2.0.1-r.1) — License: MIT — Copyright 2018-2025 Stichting DuckDB Foundation
+   - @duckdb/node-bindings-linux-x64 (2.0.1-r.1) — License: MIT — Copyright 2018-2025 Stichting DuckDB Foundation
+   - @duckdb/node-bindings-linux-x64-musl (2.0.1-r.1) — License: MIT — Copyright 2018-2025 Stichting DuckDB Foundation
+   - @duckdb/node-bindings-win32-arm64 (2.0.1-r.1) — License: MIT — Copyright 2018-2025 Stichting DuckDB Foundation
+   - @duckdb/node-bindings-win32-x64 (2.0.1-r.1) — License: MIT — Copyright 2018-2025 Stichting DuckDB Foundation
+   - Platform detection helper: detect-libc (2.1.2) — License: Apache-2.0 — Copyright Lovell Fuller
+   - Gracefully disabled with ERR_SIGMA_DUCKDB_UNAVAILABLE when omitted
+     (pnpm install --no-optional --ignore-scripts or npm install --omit=optional --ignore-scripts).
+
+4. Transitive Permissive Dependencies (Derived from pnpm-lock.yaml)
+   - @hono/node-server (2.1.6) — License: MIT — Copyright (c) 2022 - present, Yusuke Wada and Hono contributors
+   - @standard-schema/spec (1.1.0) — License: MIT — Copyright (c) 2024 Colin McDonnell
+   - @tanstack/devtools-event-client (0.5.1) — License: MIT — Copyright (c) 2025 TanStack
+   - @tanstack/form-core (1.33.6) — License: MIT — Copyright (c) 2021-present Tanner Linsley
+   - @tanstack/pacer-lite (0.1.1) — License: MIT — Copyright (c) 2025 Tanner Linsley
+   - @tanstack/store (0.11.3) — License: MIT — Copyright (c) 2021 Tanner Linsley
+   - accepts (2.0.0) — License: MIT — Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>
+   - ajv (8.20.0) — License: MIT — Copyright (c) 2015-2021 Evgeny Poberezkin
+   - ajv-formats (3.0.1) — License: MIT — Copyright (c) 2020 Evgeny Poberezkin
+   - body-parser (2.4.0) — License: MIT — Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>
+   - bytes (3.1.2) — License: MIT — Copyright (c) 2012-2014 TJ Holowaychuk <tj@vision-media.ca>
+   - call-bind-apply-helpers (1.0.2) — License: MIT — Copyright (c) 2024 Jordan Harband
+   - call-bound (1.0.4) — License: MIT — Copyright (c) 2024 Jordan Harband
+   - content-disposition (2.0.1) — License: MIT — Copyright (c) 2014-2017 Douglas Christopher Wilson
+   - content-type (1.0.5) — License: MIT — Copyright (c) 2015 Douglas Christopher Wilson
+   - content-type (2.1.0) — License: MIT — Copyright (c) 2015 Douglas Christopher Wilson
+   - cookie (0.7.2) — License: MIT — Copyright (c) 2012-2014 Roman Shtylman <shtylman@gmail.com>
+   - cookie-signature (1.2.2) — License: MIT — Copyright (c) 2012–2024 LearnBoost <tj@learnboost.com> and other contributors;
+   - cors (2.8.6) — License: MIT — Copyright (c) 2013 Troy Goode <troygoode@gmail.com>
+   - cross-spawn (7.1.2) — License: MIT — Copyright (c) 2018 Made With MOXY Lda <hello@moxy.studio>
+   - debug (4.4.3) — License: MIT — Copyright (c) 2014-2017 TJ Holowaychuk <tj@vision-media.ca>
+   - depd (2.0.0) — License: MIT — Copyright (c) 2014-2018 Douglas Christopher Wilson
+   - dunder-proto (1.0.1) — License: MIT — Copyright (c) 2024 ECMAScript Shims
+   - ee-first (1.1.1) — License: MIT — Copyright (c) 2014 Jonathan Ong me@jongleberry.com
+   - encodeurl (2.0.3) — License: MIT — Copyright (c) 2016 Douglas Christopher Wilson
+   - es-define-property (1.0.1) — License: MIT — Copyright (c) 2024 Jordan Harband
+   - es-errors (1.3.0) — License: MIT — Copyright (c) 2024 Jordan Harband
+   - es-object-atoms (1.1.2) — License: MIT — Copyright (c) 2024 Jordan Harband
+   - escape-html (1.0.3) — License: MIT — Copyright (c) 2012-2013 TJ Holowaychuk
+   - etag (1.8.1) — License: MIT — Copyright (c) 2014-2016 Douglas Christopher Wilson
+   - eventsource (3.0.7) — License: MIT — Copyright (c) EventSource GitHub organisation
+   - eventsource-parser (3.1.1) — License: MIT — Copyright (c) 2026 Espen Hovlandsdal <espen@hovlandsdal.com>
+   - express (5.3.0) — License: MIT — Copyright (c) 2009-2014 TJ Holowaychuk <tj@vision-media.ca>
+   - express-rate-limit (8.7.6) — License: MIT — Copyright 2023 Nathan Friedly, Vedant K
+   - fast-deep-equal (3.1.3) — License: MIT — Copyright (c) 2017 Evgeny Poberezkin
+   - fast-uri (3.1.9) — License: BSD-3-Clause — Copyright (c) 2011-2021, Gary Court until https://github.com/garycourt/uri-js/commit/a1acf730b4bba3f1097c9f52e7d9d3aba8cdcaae
+   - finalhandler (2.1.1) — License: MIT — Copyright (c) 2014-2022 Douglas Christopher Wilson <doug@somethingdoug.com>
+   - forwarded (0.2.0) — License: MIT — Copyright (c) 2014-2017 Douglas Christopher Wilson
+   - fresh (2.0.0) — License: MIT — Copyright (c) 2012 TJ Holowaychuk <tj@vision-media.ca>
+   - function-bind (1.1.2) — License: MIT — Copyright (c) 2013 Raynos.
+   - get-intrinsic (1.3.0) — License: MIT — Copyright (c) 2020 Jordan Harband
+   - get-proto (1.0.1) — License: MIT — Copyright (c) 2025 Jordan Harband
+   - gopd (1.2.0) — License: MIT — Copyright (c) 2022 Jordan Harband
+   - has-symbols (1.1.0) — License: MIT — Copyright (c) 2016 Jordan Harband
+   - hasown (2.0.4) — License: MIT — Copyright (c) Jordan Harband and contributors
+   - http-errors (2.0.1) — License: MIT — Copyright (c) 2014 Jonathan Ong me@jongleberry.com
+   - iconv-lite (0.7.3) — License: MIT — Copyright (c) 2011 Alexander Shtuchkin
+   - inherits (2.0.4) — License: ISC — Copyright (c) Isaac Z. Schlueter
+   - ip-address (10.7.7) — License: MIT — Copyright (C) 2011 by Beau Gunderson
+   - ipaddr.js (1.9.1) — License: MIT — Copyright (C) 2011-2017 whitequark <whitequark@whitequark.org>
+   - is-promise (4.0.0) — License: MIT — Copyright (c) 2014 Forbes Lindesay
+   - isexe (2.0.0) — License: ISC — Copyright (c) Isaac Z. Schlueter and Contributors
+   - jose (6.3.1) — License: MIT — Copyright (c) 2018 Filip Skokan
+   - json-schema-traverse (1.0.0) — License: MIT — Copyright (c) 2017 Evgeny Poberezkin
+   - json-schema-typed (8.0.2) — License: BSD-2-Clause — Original source code is copyright (c) 2019-2025 Remy Rylan
+   - math-intrinsics (1.1.0) — License: MIT — Copyright (c) 2024 ECMAScript Shims
+   - media-typer (1.1.1) — License: MIT — Copyright (c) 2014-2017 Douglas Christopher Wilson
+   - merge-descriptors (2.0.0) — License: MIT — Copyright (c) Jonathan Ong <me@jongleberry.com>
+   - mime-db (1.54.0) — License: MIT — Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>
+   - mime-types (3.0.2) — License: MIT — Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>
+   - ms (2.1.3) — License: MIT — Copyright (c) 2020 Vercel, Inc.
+   - negotiator (1.1.0) — License: MIT — Copyright (c) 2012-2014 Federico Romero
+   - object-assign (4.1.1) — License: MIT — Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
+   - object-inspect (1.14.0) — License: MIT — Copyright (c) 2013 James Halliday
+   - on-finished (2.4.2) — License: MIT — Copyright (c) 2013 Jonathan Ong <me@jongleberry.com>
+   - once (1.4.0) — License: ISC — Copyright (c) Isaac Z. Schlueter and Contributors
+   - parseurl (1.3.3) — License: MIT — Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>
+   - path-key (3.1.1) — License: MIT — Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
+   - path-to-regexp (8.4.2) — License: MIT — Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
+   - pkce-challenge (5.0.1) — License: MIT — Copyright (c) 2019
+   - proxy-addr (2.0.8) — License: MIT — Copyright (c) 2014-2016 Douglas Christopher Wilson
+   - qs (6.17.2) — License: BSD-3-Clause — Copyright (c) 2014, Nathan LaFreniere and other [contributors](https://github.com/ljharb/qs/graphs/contributors)
+   - range-parser (1.3.0) — License: MIT — Copyright (c) 2012-2014 TJ Holowaychuk <tj@vision-media.ca>
+   - raw-body (3.0.2) — License: MIT — Copyright (c) 2013-2014 Jonathan Ong <me@jongleberry.com>
+   - require-from-string (2.0.2) — License: MIT — Copyright (c) Vsevolod Strukchinsky <floatdrop@gmail.com> (github.com/floatdrop)
+   - router (2.3.0) — License: MIT — Copyright (c) 2013 Roman Shtylman
+   - safer-buffer (2.1.2) — License: MIT — Copyright (c) 2018 Nikita Skovoroda <chalkerx@gmail.com>
+   - send (1.2.1) — License: MIT — Copyright (c) 2012 TJ Holowaychuk
+   - serve-static (2.2.1) — License: MIT — Copyright (c) 2010 Sencha Inc.
+   - setprototypeof (1.2.0) — License: ISC — Copyright (c) 2015, Wes Todd
+   - shebang-command (2.0.0) — License: MIT — Copyright (c) Kevin Mårtensson <kevinmartensson@gmail.com> (github.com/kevva)
+   - shebang-regex (3.0.0) — License: MIT — Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
+   - side-channel (1.1.1) — License: MIT — Copyright (c) 2019 Jordan Harband
+   - side-channel-list (1.0.1) — License: MIT — Copyright (c) 2024 Jordan Harband
+   - side-channel-map (1.0.1) — License: MIT — Copyright (c) 2024 Jordan Harband
+   - side-channel-weakmap (1.0.2) — License: MIT — Copyright (c) 2019 Jordan Harband
+   - statuses (2.0.2) — License: MIT — Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>
+   - toidentifier (1.0.1) — License: MIT — Copyright (c) 2016 Douglas Christopher Wilson <doug@somethingdoug.com>
+   - type-is (2.1.0) — License: MIT — Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>
+   - unpipe (1.0.0) — License: MIT — Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
+   - vary (1.1.2) — License: MIT — Copyright (c) 2014-2017 Douglas Christopher Wilson
+   - which (2.0.2) — License: ISC — Copyright (c) Isaac Z. Schlueter and Contributors
+   - wrappy (1.0.2) — License: ISC — Copyright (c) Isaac Z. Schlueter and Contributors
+   - zod-to-json-schema (3.25.2) — License: ISC — Copyright (c) 2020, Stefan Terdell
+
+-------------------------------------------------------------------------------
+Node.js Built-In Modules
+-------------------------------------------------------------------------------
+
+Uses Node.js >= 22.18.0 built-in modules including node:sqlite (lazy-loaded on
+demand via process.getBuiltinModule('node:sqlite') to emit zero
+ExperimentalWarning: SQLite on startup), node:crypto (SHAKE128/SHAKE256 for
+pure-TS FIPS 204 ML-DSA-65 and Ed25519), node:fs, node:http, node:https,
+node:net, node:dns, node:os, node:path, node:url, and node:zlib.
+
+Note: Offline OFL-1.1 font assets ship inside the companion @j-tech-sa/airlock
+and @j-tech-sa/airlock-ui packages.

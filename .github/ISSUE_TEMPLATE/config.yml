@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Report)
+    url: https://github.com/J-Tech-sa/J-Airlock/security/advisories/new
+    about: Report policy bypasses, SSRF, PII leakage, handle corruption, CSP bypass, or dependency vulnerabilities privately.
+  - name: J-Tech Engineering Portal
+    url: https://starify.thej.sa/
+    about: Learn more about J-Tech sovereign AI and security engineering platforms.
