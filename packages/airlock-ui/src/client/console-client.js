@@ -7,6 +7,7 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+const compactId = (id) => (id.length > 14 ? `${id.slice(0, 7)}...${id.slice(-4)}` : id);
 const fmt = (tpl, vars) => String(tpl).replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k) => (vars && Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m));
 const renderBidi = (t) => esc(t).replace(/\{\{([^}]+)\}\}/g, '<bdi dir="ltr">$1</bdi>');
 const pickBi = (v) => (typeof v === 'string' ? v : v[state.lang]);
@@ -83,7 +84,7 @@ function renderSidebarAndFilters(t, rows) {
     return;
   }
   tbody.innerHTML = rows.map((r) => `<tr data-row-id="${esc(r.id)}" data-selected="${r.id === state.selectedId}">
-    <td><bdi dir="ltr"><code>${esc(r.id)}</code></bdi></td><td>${esc(r.title[state.lang])}</td>
+    <td title="${esc(r.id)}"><bdi dir="ltr"><code>${esc(compactId(r.id))}</code></bdi></td><td>${esc(r.title[state.lang])}</td>
     <td><bdi dir="ltr" class="jt-mono jt-tabular">${esc(r.amountDisplay)}</bdi></td>
     <td><span class="jt-status-cell"><span class="jt-dot ${dotClassForStatus(r.status)}" aria-hidden="true"></span><span>${esc(t.statusLabels[r.status])}</span></span></td>
     <td><bdi dir="ltr" class="jt-mono jt-tabular jt-text-2">${esc(r.timeUtc)}</bdi></td></tr>`).join('');

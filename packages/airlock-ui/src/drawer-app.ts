@@ -128,6 +128,10 @@ function renderSidebar(t: ConsoleI18nBundle, records: readonly ConsoleActionReco
   );
 }
 
+function formatCompactRowId(id: string): string {
+  return id.length > 14 ? `${id.slice(0, 7)}...${id.slice(-4)}` : id;
+}
+
 function renderMainTable(
   t: ConsoleI18nBundle,
   locale: UiLocale,
@@ -161,7 +165,7 @@ function renderMainTable(
           .map(
             (r) =>
               `<tr data-row-id="${escapeHtml(r.id)}" data-selected="${String(r.id === selectedId)}">` +
-              `<td><bdi dir="ltr"><code>${escapeHtml(r.id)}</code></bdi></td>` +
+              `<td title="${escapeHtml(r.id)}"><bdi dir="ltr"><code>${escapeHtml(formatCompactRowId(r.id))}</code></bdi></td>` +
               `<td>${escapeHtml(r.title[locale])}</td>` +
               `<td><bdi dir="ltr" class="jt-mono jt-tabular">${escapeHtml(r.amountDisplay)}</bdi></td>` +
               `<td><span class="jt-status-cell"><span class="jt-dot ${dotClassForStatus(r.status)}" aria-hidden="true"></span><span>${escapeHtml(t.statusLabels[r.status])}</span></span></td>` +
