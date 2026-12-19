@@ -74,13 +74,13 @@ jobs:
           pnpm lint:arch
           pnpm audit:spdx
 
-      - name: Typecheck, build, verify .d.ts contract, and test
+      - name: Build, typecheck, verify .d.ts contract, and test
         env:
           CUDA_VISIBLE_DEVICES: ""
         run: |
           set -euo pipefail
-          pnpm typecheck
           pnpm build
+          pnpm typecheck
           pnpm verify:dts -- --check
           pnpm test
 

@@ -57,11 +57,11 @@ jobs:
       - name: Audit SPDX headers and permissive licenses
         run: pnpm audit:spdx
 
-      - name: Typecheck build and test projects
-        run: pnpm typecheck
-
       - name: Build all three packages
         run: pnpm build
+
+      - name: Typecheck build and test projects
+        run: pnpm typecheck
 
       - name: Verify frozen .d.ts API contract and dual tsc
         run: pnpm verify:dts -- --check
