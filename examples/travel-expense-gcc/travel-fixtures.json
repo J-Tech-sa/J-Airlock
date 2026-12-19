@@ -1,0 +1,136 @@
+{
+  "metadata": {
+    "schemaVersion": "airlock-travel-blueprint-fixtures-v1",
+    "pdplCompliance": "PDPL_ARTICLE_29_SYNTHETIC_ONLY",
+    "notes": "Synthetic Saudi/GCC travel, hotel, and expense fixtures including canonical test literals and valid Luhn/Mod-97 variants. Zero real citizen PII."
+  },
+  "syntheticIdentities": {
+    "canonical": {
+      "nationalId": "1099000001",
+      "iqama": "2099000002",
+      "arabicIndicNationalId": "١٠٩٩٠٠٠٠٠١",
+      "saudiIban": "SA0000000000000000000001",
+      "phone": "+966550000001",
+      "zatcaTin": "300000000000003",
+      "email": "traveler.canonical@example.invalid",
+      "passengerName": "Tariq Synthetic Al-Riyadh"
+    },
+    "validVariants": {
+      "nationalIds": ["1099000000"],
+      "iqamas": ["2099000008"],
+      "arabicIndicZatcaTins": ["٣٠٠٠٠٠٠٠٠٠٠٠٠٠٣"],
+      "saudiIbans": ["SA8000000000000000000001"],
+      "emails": ["employee.synthetic@example.invalid", "travel.finance@example.invalid"],
+      "passengerNames": ["Noura Synthetic Al-Diriyah", "سالم الافتراضي"]
+    }
+  },
+  "scenarios": {
+    "canonicalCommit": {
+      "tripId": "TRIP-CANON-001",
+      "flightInput": {
+        "tripId": "TRIP-CANON-001",
+        "flightCode": "SV101",
+        "national_id": "1099000001",
+        "passenger_name": "Tariq Synthetic Al-Riyadh",
+        "quotedFareHalalas": 85000
+      },
+      "hotelInput": {
+        "tripId": "TRIP-CANON-001",
+        "hotelCode": "RUH-KAFD-01",
+        "iqama": "2099000002",
+        "phone": "+966550000001",
+        "nights": 2,
+        "totalSarHalalas": 190000
+      },
+      "expenseInput": {
+        "tripId": "TRIP-CANON-001",
+        "saudi_iban": "SA0000000000000000000001",
+        "zatcaTin": "300000000000003",
+        "email": "traveler.canonical@example.invalid",
+        "totalSarHalalas": 275000
+      }
+    },
+    "fareDriftToctou": {
+      "tripId": "TRIP-DRIFT-004",
+      "driftFlightCode": "SV101",
+      "initialFareHalalas": 85000,
+      "driftedFareHalalas": 112500,
+      "flightInput": {
+        "tripId": "TRIP-DRIFT-004",
+        "flightCode": "SV101",
+        "national_id": "1099000000",
+        "passenger_name": "Noura Synthetic Al-Diriyah",
+        "quotedFareHalalas": 85000
+      }
+    },
+    "partialRewind": {
+      "tripId": "TRIP-REWIND-001",
+      "faultHttpStatus": 500,
+      "faultRawPiiEcho": "Hotel cancel failed for 1099000000 / SA8000000000000000000001 / +966550000001",
+      "flightInput": {
+        "tripId": "TRIP-REWIND-001",
+        "flightCode": "SV101",
+        "national_id": "1099000000",
+        "passenger_name": "Tariq Synthetic Al-Riyadh",
+        "quotedFareHalalas": 85000
+      },
+      "hotelInput": {
+        "tripId": "TRIP-REWIND-001",
+        "hotelCode": "RUH-KAFD-01",
+        "iqama": "2099000008",
+        "phone": "+966550000001",
+        "nights": 2,
+        "totalSarHalalas": 190000
+      },
+      "expenseInput": {
+        "tripId": "TRIP-REWIND-001",
+        "saudi_iban": "SA8000000000000000000001",
+        "zatcaTin": "300000000000003",
+        "email": "employee.synthetic@example.invalid",
+        "totalSarHalalas": 275000
+      }
+    }
+  },
+  "consoleDemoScenarios": [
+    {
+      "id": "#TRV-204",
+      "amountSar": 3200,
+      "amountDisplay": "3,200 SAR",
+      "minRole": "team",
+      "status": "pending",
+      "reviewKind": "diff_approval",
+      "flightCode": "SV101",
+      "route": "RUH -> JED",
+      "hotelCode": "JED-CORN-02",
+      "nights": 2,
+      "subjectNationalId": "1099000001",
+      "iban": "SA0000000000000000000001",
+      "phone": "+966550000001"
+    },
+    {
+      "id": "#HTL-882",
+      "amountSar": 1125,
+      "amountDisplay": "1,125 SAR",
+      "initialFareSar": 850,
+      "driftedFareSar": 1125,
+      "minRole": "user",
+      "status": "blocked",
+      "reviewKind": "drift_block",
+      "flightCode": "SV101",
+      "hotelCode": "RUH-KAFD-01",
+      "subjectIqama": "2099000002"
+    },
+    {
+      "id": "#TRV-198",
+      "amountSar": 2750,
+      "amountDisplay": "2,750 SAR",
+      "minRole": "team",
+      "status": "failed_undo",
+      "reviewKind": "partial_rewind",
+      "transactionId": "TRV-198",
+      "faultHttpStatus": 500,
+      "subjectNationalId": "1099000000",
+      "zatcaTin": "300000000000003"
+    }
+  ]
+}

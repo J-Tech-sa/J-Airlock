@@ -1,0 +1,253 @@
+openapi: "3.1.0"
+info:
+  title: J-Airlock Travel and Expense API
+  version: "1.0.0"
+  description: Synthetic airline, hotel, and expense API demonstrating offline J-Airlock policy controls, dry-run drift checks, and recoverable rollbacks under Saudi PDPL Article 29.
+servers:
+  - url: http://127.0.0.1:4020
+paths:
+  /flights/quotes/{flightCode}:
+    get:
+      operationId: travel.getFlightQuote
+      summary: Get flight quote
+      tags:
+        - travel
+        - flights
+      parameters:
+        - name: flightCode
+          in: path
+          required: true
+          description: Airline flight identifier
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Current flight quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlightQuoteResponse"
+  /flights/holds:
+    post:
+      operationId: travel.holdFlight
+      summary: Hold flight seat
+      tags:
+        - travel
+        - flights
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FlightHoldRequest"
+      responses:
+        "201":
+          description: Flight seat held
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlightHoldResponse"
+  /hotels/reservations:
+    post:
+      operationId: travel.reserveHotel
+      summary: Reserve hotel room
+      tags:
+        - travel
+        - hotels
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HotelReservationRequest"
+      responses:
+        "201":
+          description: Hotel room reserved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HotelReservationResponse"
+  /finance/expenses:
+    post:
+      operationId: finance.submitExpense
+      summary: Submit expense
+      tags:
+        - finance
+        - expenses
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseSubmissionRequest"
+      responses:
+        "201":
+          description: Expense claim submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpenseSubmissionResponse"
+components:
+  schemas:
+    FlightQuoteResponse:
+      type: object
+      required:
+        - flightCode
+        - origin
+        - destination
+        - quotedFareHalalas
+        - currency
+        - availableSeats
+      properties:
+        flightCode:
+          type: string
+        origin:
+          type: string
+        destination:
+          type: string
+        quotedFareHalalas:
+          type: integer
+        currency:
+          type: string
+        availableSeats:
+          type: integer
+    FlightHoldRequest:
+      type: object
+      required:
+        - tripId
+        - flightCode
+        - national_id
+        - passenger_name
+        - quotedFareHalalas
+      properties:
+        tripId:
+          type: string
+        flightCode:
+          type: string
+        national_id:
+          type: string
+          description: Synthetic Saudi National ID
+          x-taac-pii:
+            category: saudi_national_id
+        passenger_name:
+          type: string
+          description: Synthetic traveler full name
+          x-taac-pii:
+            category: name
+        quotedFareHalalas:
+          type: integer
+    FlightHoldResponse:
+      type: object
+      required:
+        - holdId
+        - tripId
+        - flightCode
+        - quotedFareHalalas
+        - status
+      properties:
+        holdId:
+          type: string
+        tripId:
+          type: string
+        flightCode:
+          type: string
+        quotedFareHalalas:
+          type: integer
+        status:
+          type: string
+    HotelReservationRequest:
+      type: object
+      required:
+        - tripId
+        - hotelCode
+        - iqama
+        - phone
+        - nights
+        - totalSarHalalas
+      properties:
+        tripId:
+          type: string
+        hotelCode:
+          type: string
+        iqama:
+          type: string
+          description: Synthetic Saudi Resident Iqama
+          x-taac-pii:
+            category: iqama
+        phone:
+          type: string
+          format: phone
+          description: Synthetic Saudi mobile number
+          x-taac-pii:
+            category: phone
+        nights:
+          type: integer
+        totalSarHalalas:
+          type: integer
+    HotelReservationResponse:
+      type: object
+      required:
+        - reservationId
+        - tripId
+        - hotelCode
+        - nights
+        - totalSarHalalas
+        - status
+      properties:
+        reservationId:
+          type: string
+        tripId:
+          type: string
+        hotelCode:
+          type: string
+        nights:
+          type: integer
+        totalSarHalalas:
+          type: integer
+        status:
+          type: string
+    ExpenseSubmissionRequest:
+      type: object
+      required:
+        - tripId
+        - saudi_iban
+        - zatcaTin
+        - email
+        - totalSarHalalas
+      properties:
+        tripId:
+          type: string
+        saudi_iban:
+          type: string
+          description: Synthetic Saudi IBAN
+          x-taac-pii:
+            category: saudi_iban
+        zatcaTin:
+          type: string
+          description: Synthetic ZATCA Phase-2 15-digit VAT TIN
+          x-taac-pii:
+            category: zatca_tin
+        email:
+          type: string
+          format: email
+          description: Synthetic corporate expense email
+          x-taac-pii:
+            category: email
+        totalSarHalalas:
+          type: integer
+    ExpenseSubmissionResponse:
+      type: object
+      required:
+        - expenseId
+        - tripId
+        - totalSarHalalas
+        - status
+      properties:
+        expenseId:
+          type: string
+        tripId:
+          type: string
+        totalSarHalalas:
+          type: integer
+        status:
+          type: string
