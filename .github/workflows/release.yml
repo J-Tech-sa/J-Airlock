@@ -5,6 +5,12 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional existing vX.Y.Z tag to resume/publish idempotently (leave empty for dry-run)'
+        required: false
+        type: string
+        default: ''
 
 permissions: {}
 
@@ -24,11 +30,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.release_tag || github.ref }}
           persist-credentials: false
           fetch-depth: 0
 
       - name: Verify release tag matches all 3 package.json versions
         id: meta
+        env:
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
           node --input-type=module - <<'EOF'
@@ -43,9 +52,12 @@ jobs:
             assert.equal(versions[i], version, `Version mismatch in ${pkgs[i]}: ${versions[i]} !== ${version}`);
           }
           const expectedTag = `v${version}`;
+          const inputTag = (process.env.INPUT_RELEASE_TAG || '').trim();
           const ref = process.env.GITHUB_REF || '';
           const refName = process.env.GITHUB_REF_NAME || '';
-          if (ref.startsWith('refs/tags/') || process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch') {
+          if (inputTag) {
+            assert.equal(inputTag, expectedTag, `Input tag ${inputTag} does not match expected ${expectedTag}`);
+          } else if (ref.startsWith('refs/tags/') || process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch') {
             assert.equal(refName, expectedTag, `Tag ${refName} does not match expected ${expectedTag}`);
           }
           if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, `VERSION=${version}\n`, 'utf8');
@@ -185,10 +197,10 @@ jobs:
 
   publish-npm:
     needs: verify
-    if: startsWith(github.ref, 'refs/tags/v') && vars.ENABLE_RELEASE_PUBLISH == 'true'
+    if: (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')) && vars.ENABLE_RELEASE_PUBLISH == 'true'
     environment: npm-release
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
       id-token: write
@@ -196,6 +208,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.release_tag || github.ref }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -214,9 +227,10 @@ jobs:
       - name: Verify checksums and manifest prior to sequential publish
         env:
           EXPECTED_VERSION: ${{ needs.verify.outputs.version }}
+          TARGET_REF_NAME: ${{ inputs.release_tag || github.ref_name }}
         run: |
           set -euo pipefail
-          TAG_VER="${GITHUB_REF_NAME#v}"
+          TAG_VER="${TARGET_REF_NAME#v}"
           test "$TAG_VER" = "$EXPECTED_VERSION"
           for pkg in j-tech-sa-airlock j-tech-sa-airlock-ui j-tech-sa-airlock-cli; do
             (cd .tarballs && sha256sum -c "${pkg}-${EXPECTED_VERSION}.tgz.sha256")
@@ -242,14 +256,25 @@ jobs:
           }
           EOF
 
-      - name: Publish @j-tech-sa/airlock and poll registry propagation (5s x 36)
+      - name: Publish @j-tech-sa/airlock and poll registry propagation (5s x 120)
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
-          npm publish ".tarballs/j-tech-sa-airlock-${VERSION}.tgz" --access public --provenance
-          for i in $(seq 1 36); do
+          if npm view "@j-tech-sa/airlock@${VERSION}" dist.tarball >/dev/null 2>&1; then
+            echo "@j-tech-sa/airlock@${VERSION} already live on npm — skipping"
+            exit 0
+          fi
+          set +e
+          OUT=$(npm publish ".tarballs/j-tech-sa-airlock-${VERSION}.tgz" --access public --provenance 2>&1)
+          RC=$?
+          set -e
+          echo "$OUT"
+          if [ "$RC" -ne 0 ] && ! echo "$OUT" | grep -qiE "previously published|cannot publish over|already exists"; then
+            exit "$RC"
+          fi
+          for i in $(seq 1 120); do
             if npm view "@j-tech-sa/airlock@${VERSION}" dist.tarball >/dev/null 2>&1; then
               echo "@j-tech-sa/airlock@${VERSION} visible on attempt ${i}"
               exit 0
@@ -259,14 +284,25 @@ jobs:
           echo "Timed out waiting for @j-tech-sa/airlock@${VERSION}" >&2
           exit 1
 
-      - name: Publish @j-tech-sa/airlock-ui and poll registry propagation (5s x 36)
+      - name: Publish @j-tech-sa/airlock-ui and poll registry propagation (5s x 120)
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
-          npm publish ".tarballs/j-tech-sa-airlock-ui-${VERSION}.tgz" --access public --provenance
-          for i in $(seq 1 36); do
+          if npm view "@j-tech-sa/airlock-ui@${VERSION}" dist.tarball >/dev/null 2>&1; then
+            echo "@j-tech-sa/airlock-ui@${VERSION} already live on npm — skipping"
+            exit 0
+          fi
+          set +e
+          OUT=$(npm publish ".tarballs/j-tech-sa-airlock-ui-${VERSION}.tgz" --access public --provenance 2>&1)
+          RC=$?
+          set -e
+          echo "$OUT"
+          if [ "$RC" -ne 0 ] && ! echo "$OUT" | grep -qiE "previously published|cannot publish over|already exists"; then
+            exit "$RC"
+          fi
+          for i in $(seq 1 120); do
             if npm view "@j-tech-sa/airlock-ui@${VERSION}" dist.tarball >/dev/null 2>&1; then
               echo "@j-tech-sa/airlock-ui@${VERSION} visible on attempt ${i}"
               exit 0
@@ -276,14 +312,25 @@ jobs:
           echo "Timed out waiting for @j-tech-sa/airlock-ui@${VERSION}" >&2
           exit 1
 
-      - name: Publish @j-tech-sa/airlock-cli and poll registry propagation (5s x 36)
+      - name: Publish @j-tech-sa/airlock-cli and poll registry propagation (5s x 120)
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
-          npm publish ".tarballs/j-tech-sa-airlock-cli-${VERSION}.tgz" --access public --provenance
-          for i in $(seq 1 36); do
+          if npm view "@j-tech-sa/airlock-cli@${VERSION}" dist.tarball >/dev/null 2>&1; then
+            echo "@j-tech-sa/airlock-cli@${VERSION} already live on npm — skipping"
+            exit 0
+          fi
+          set +e
+          OUT=$(npm publish ".tarballs/j-tech-sa-airlock-cli-${VERSION}.tgz" --access public --provenance 2>&1)
+          RC=$?
+          set -e
+          echo "$OUT"
+          if [ "$RC" -ne 0 ] && ! echo "$OUT" | grep -qiE "previously published|cannot publish over|already exists"; then
+            exit "$RC"
+          fi
+          for i in $(seq 1 120); do
             if npm view "@j-tech-sa/airlock-cli@${VERSION}" dist.tarball >/dev/null 2>&1; then
               echo "@j-tech-sa/airlock-cli@${VERSION} visible on attempt ${i}"
               exit 0
@@ -295,7 +342,7 @@ jobs:
 
   publish-github-release:
     needs: [verify, publish-npm]
-    if: always() && !cancelled() && needs.verify.result == 'success' && (needs.publish-npm.result == 'success' || needs.publish-npm.result == 'skipped') && startsWith(github.ref, 'refs/tags/v') && vars.ENABLE_RELEASE_PUBLISH == 'true'
+    if: always() && !cancelled() && needs.verify.result == 'success' && (needs.publish-npm.result == 'success' || needs.publish-npm.result == 'skipped') && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')) && vars.ENABLE_RELEASE_PUBLISH == 'true'
     environment: github-release
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -340,9 +387,9 @@ jobs:
       - name: Create and upload GitHub Release assets
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           set -euo pipefail
-          RELEASE_TAG="${GITHUB_REF_NAME}"
           VERSION="${RELEASE_TAG#v}"
           gh release view "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || \
             gh release create "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" --title "${RELEASE_TAG}" --generate-notes
