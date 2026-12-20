@@ -45,7 +45,7 @@
     "prepublishOnly": "node -e \"if(!/pnpm/.test(process.env.npm_execpath||'')){console.error('Publish via pnpm only.');process.exit(1)}\" && pnpm run typecheck && pnpm run build"
   },
   "dependencies": {
-    "hono": "^4.13.23",
+    "hono": "^5.0.3",
     "zod": "^4.0.0"
   },
   "peerDependencies": {
