@@ -88,7 +88,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "hono": "^4.13.23",
+    "hono": "^4.13.27",
     "yaml": "2.9.1",
     "zod": "^4.0.0"
   },
