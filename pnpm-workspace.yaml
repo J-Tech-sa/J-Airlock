@@ -10,7 +10,7 @@ autoInstallPeers: false
 strictPeerDependencies: true
 
 overrides:
-  hono: "4.13.23"
+  hono: "4.13.27"
   zod: "4.6.7"
   yaml: "2.9.1"
   "@modelcontextprotocol/sdk": "1.32.2"
