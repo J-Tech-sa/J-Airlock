@@ -30,7 +30,7 @@ Third-Party Runtime, Peer & Optional Dependencies Notice
 
 1. Direct Runtime Dependencies
    - @modelcontextprotocol/sdk (1.32.2) — License: MIT — Copyright (c) 2024 Anthropic, PBC
-   - hono (4.13.23) — License: MIT — Copyright (c) 2021 - present, Yusuke Wada and Hono contributors
+   - hono (4.13.27) — License: MIT — Copyright (c) 2021 - present, Yusuke Wada and Hono contributors
    - yaml (2.9.1) — License: ISC — Copyright Eemeli Aro <eemeli@gmail.com>
    - zod (4.6.7) — License: MIT — Copyright (c) 2025 Colin McDonnell
 
