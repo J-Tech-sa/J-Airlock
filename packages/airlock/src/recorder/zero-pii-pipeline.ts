@@ -20,8 +20,6 @@ const EPOCH_MS_VALUE_RE = /^1[4-9][0-9]{11}$/;
 const EPOCH_MS_KEY_PREFIX_RE =
   /(?:["']?(?:[A-Za-z0-9_]*(?:AtUnixMs|AtMs|UnixMs|TimestampMs|_at_unix_ms|_at_ms|_unix_ms|_timestamp_ms)|timestamp|ts)["']?\s*[:=]\s*)$/;
 const ARABIC_INDIC_DIGIT_RE = /[\u0660-\u0669\u06F0-\u06F9]/;
-const ARABIC_EMAIL_RE =
-  /[A-Za-z0-9._%+\-\u0660-\u0669\u06F0-\u06F9]+@(?:[A-Za-z0-9-\u0660-\u0669\u06F0-\u06F9]+\.)+[A-Za-z]{2,}/g;
 const ARABIC_IBAN_RE =
   /(?<![A-Za-z0-9\u0660-\u0669\u06F0-\u06F9])(?:S[\s-]?A|س[\s-]*[اٱ])(?:[0-9A-Za-z\u0660-\u0669\u06F0-\u06F9][\s-]?){22}(?![A-Za-z0-9\u0660-\u0669\u06F0-\u06F9])/giu;
 
@@ -155,9 +153,67 @@ function scrubSecretsStage2(text: string, extraSecrets?: readonly string[]): str
   return current;
 }
 
+function isAsciiLetter(c: number): boolean {
+  return (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
+}
+
+function isDomainCharOrIndic(c: number): boolean {
+  return (c >= 48 && c <= 57) || c === 45 || (c >= 0x0660 && c <= 0x0669) || (c >= 0x06f0 && c <= 0x06f9);
+}
+
+function isArabicEmailLocalChar(c: number): boolean {
+  return isAsciiLetter(c) || isDomainCharOrIndic(c) || c === 46 || c === 95 || c === 37 || c === 43;
+}
+
+function normalizeArabicEmails(text: string): string {
+  if (!text.includes('@')) return text;
+  let out = '';
+  let lastCopied = 0;
+  let searchFrom = 0;
+  while (searchFrom < text.length) {
+    const atIdx = text.indexOf('@', searchFrom);
+    if (atIdx < 0) break;
+    let localStart = atIdx;
+    while (localStart > lastCopied && isArabicEmailLocalChar(text.charCodeAt(localStart - 1))) localStart -= 1;
+    if (localStart === atIdx) { searchFrom = atIdx + 1; continue; }
+    let pos = atIdx + 1;
+    let labelLen = 0;
+    let asciiOnlyLen = 0;
+    let dotCount = 0;
+    let bestEnd = -1;
+    while (pos < text.length) {
+      const c = text.charCodeAt(pos);
+      if (c === 46) {
+        if (labelLen === 0) break;
+        dotCount += 1; labelLen = 0; asciiOnlyLen = 0;
+      } else if (isAsciiLetter(c)) {
+        labelLen += 1;
+        if (asciiOnlyLen >= 0) asciiOnlyLen += 1;
+        if (dotCount >= 1 && asciiOnlyLen >= 2) bestEnd = pos + 1;
+      } else if (isDomainCharOrIndic(c)) {
+        labelLen += 1; asciiOnlyLen = -1;
+      } else {
+        break;
+      }
+      pos += 1;
+    }
+    if (bestEnd > atIdx + 1) {
+      const slice = text.slice(localStart, bestEnd);
+      if (ARABIC_INDIC_DIGIT_RE.test(slice)) {
+        out += text.slice(lastCopied, localStart) + toAsciiDigits(slice);
+        lastCopied = bestEnd;
+      }
+      searchFrom = bestEnd;
+    } else {
+      searchFrom = atIdx + 1;
+    }
+  }
+  return lastCopied === 0 ? text : out + text.slice(lastCopied);
+}
+
 function normalizeArabicPiiBeforeVault(input: string): string {
   if (!ARABIC_INDIC_DIGIT_RE.test(input) && !input.includes('س')) return input;
-  let out = input.replace(ARABIC_EMAIL_RE, (m) => (ARABIC_INDIC_DIGIT_RE.test(m) ? toAsciiDigits(m) : m));
+  let out = normalizeArabicEmails(input);
   out = out.replace(ARABIC_IBAN_RE, (m) =>
     toAsciiDigits(m)
       .replace(/^س[\s-]*[اٱ]/u, 'SA')

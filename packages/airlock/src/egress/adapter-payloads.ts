@@ -22,7 +22,9 @@ export interface RuntimeAdapterSpec {
 }
 
 export function joinApiPath(baseUrl: string, suffix: string): string {
-  const cleanBase = baseUrl.replace(/\/+$/, '');
+  let end = baseUrl.length;
+  while (end > 0 && baseUrl.charCodeAt(end - 1) === 47) end -= 1;
+  const cleanBase = baseUrl.slice(0, end);
   const cleanSuffix = suffix.startsWith('/') ? suffix : `/${suffix}`;
   if (cleanBase.endsWith('/v1') && cleanSuffix.startsWith('/v1/')) {
     return `${cleanBase}${cleanSuffix.slice(3)}`;

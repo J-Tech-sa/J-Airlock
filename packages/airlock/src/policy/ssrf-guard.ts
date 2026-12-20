@@ -77,8 +77,14 @@ function sanitizeBracketedZoneInUrl(rawUrl: string, schemeEnd: number): string {
   return `${rawUrl.slice(0, schemeEnd)}[${inner.slice(0, pct)}]${authority.slice(closeIdx + 1)}${suffix}`;
 }
 
+function stripTrailingDots(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 46) end -= 1;
+  return value.slice(0, end);
+}
+
 function rejectNonCanonicalIpv4Host(rawHost: string, rawUrl: string): void {
-  const trimmed = rawHost.replace(/\.+$/, '');
+  const trimmed = stripTrailingDots(rawHost);
   if (!trimmed || trimmed.startsWith('[')) return;
   const labels = trimmed.split('.');
   if (labels.length > 0 && labels.every((lbl) => NUMERIC_LABEL_RE.test(lbl))) {
@@ -138,7 +144,7 @@ export function validateExternalUrl(
     );
   }
   if (parsed.hostname.endsWith('.')) {
-    parsed.hostname = parsed.hostname.replace(/\.+$/, '');
+    parsed.hostname = stripTrailingDots(parsed.hostname);
   }
   const normHost = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
   if (!normHost) {
@@ -166,7 +172,7 @@ function normalizeIpLiteral(ip: string): string {
   if (norm.startsWith('[') && norm.endsWith(']')) norm = norm.slice(1, -1);
   const pct = norm.indexOf('%');
   if (pct >= 0) norm = norm.slice(0, pct);
-  return norm.replace(/\.+$/, '');
+  return stripTrailingDots(norm);
 }
 
 function enforceIpVisibilityPolicy(isPrivate: boolean, norm: string, options?: SafeResolvedIpOptions): void {
