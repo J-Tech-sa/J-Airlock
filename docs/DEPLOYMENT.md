@@ -69,7 +69,7 @@ For CPU-only hosts where `100k`-row DuckDB analytics and local CUDA RiskGate inf
 
 ```bash
 # pnpm
-pnpm add @j-tech-sa/airlock-cli --no-optional
+pnpm add --no-optional --ignore-scripts @j-tech-sa/airlock-cli
 
 # npm / npx staging install
 npm install --omit=optional --ignore-scripts @j-tech-sa/airlock-cli
@@ -158,6 +158,7 @@ File: `.mcp.json`
       "args": [
         "dlx",
         "@j-tech-sa/airlock-cli",
+        "proxy",
         "--profile",
         "saudi-sme",
         "--",

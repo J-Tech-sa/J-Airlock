@@ -20,7 +20,7 @@
   <a href="packages/airlock/package.json"><img alt="Packages: 3 v1.0.0" src="brand/assets/badge-packages.svg" height="20"></a>
   <a href="SECURITY.md"><img alt="WAN Egress: 0.0 B" src="brand/assets/badge-wan.svg" height="20"></a>
   <br>
-  <a href="README.md">English</a> · <strong>العربية</strong> · <a href="https://github.com/J-Tech-sa/J-Airlock">GitHub</a> · <a href="https://starify.thej.sa/">الموقع الرسمي</a>
+  <a href="README.md">English</a> · <strong>العربية</strong> · <a href="https://github.com/J-Tech-sa/J-Airlock">GitHub</a> · <a href="https://github.com/J-Tech-sa/J-Airlock/discussions">المناقشات</a> · <a href="https://starify.thej.sa/">الموقع الرسمي</a>
 </p>
 
 ---
@@ -175,6 +175,7 @@ console.log({ rules: pack.totalRules, dialects: pack.dialects.length });
       "args": [
         "dlx",
         "@j-tech-sa/airlock-cli",
+        "proxy",
         "--profile",
         "saudi-sme",
         "--",
@@ -318,7 +319,7 @@ flowchart LR
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | جميع رموز `AIRLOCK_ERROR_CODES` الـ `24`، وأخطاء CLI/UI/التشفير، واستئناف `--resume`، و`node:sqlite` الكسول، ورموز خروج `audit-verify` |
 | [`AGENTS.md`](AGENTS.md) و[`CONTRIBUTING.md`](CONTRIBUTING.md) | خريطة الوحدات، أوامر التحقق، قواعد المساهمة، DCO، و[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) |
 
-طُوّرت المنظومة وتُدار في الرياض، المملكة العربية السعودية تحت علامة **`J-Tech`** ([starify.thej.sa](https://starify.thej.sa/)). العلامات المحمية وفق [`TRADEMARKS.md`](TRADEMARKS.md) هي **`J-Tech`** و**`J-Airlock`** و**`J-TaaC`** و**`J-Decision`** و**`J-Sigma`** و**`J-Agent`** و**`J-Star`** و**`J-Cyber`**:
+طُوّرت المنظومة وتُدار في الرياض، المملكة العربية السعودية تحت علامة **`J-Tech`** ([starify.thej.sa](https://starify.thej.sa/)) — **`4` أُسس مفتوحة المصدر بترخيص `Apache-2.0`** إلى جانب **ركيزتَين تجاريّتَين سياديّتَين خاصّتَين** (كلفة اشتراك متكررة `$0.00`، خروج شبكي افتراضي `0.0 B`، والالتزام بـ **المادة 29 من نظام حماية البيانات الشخصية السعودي (PDPL Article 29)**). العلامات المحمية وفق [`TRADEMARKS.md`](TRADEMARKS.md) هي **`J-Tech`** و**`J-Airlock`** و**`J-TaaC`** و**`J-Decision`** و**`J-Sigma`** و**`J-Agent`** و**`J-Star`** و**`J-Cyber`**:
 
 | المشروع | الدور | الترخيص |
 | :--- | :--- | :---: |
@@ -326,7 +327,8 @@ flowchart LR
 | [**`J-TaaC`**](https://github.com/J-Tech-sa/J-TaaC) (`@j-tech-sa/taac*`) | بروتوكول التشغيل (`definePort()` / `defineTool()`) وخزنة `PiiSessionVault` وأدوات التراجع | `Apache-2.0` |
 | [**`J-Decision`**](https://github.com/J-Tech-sa/J-Decision) (`@j-tech-sa/decision*`) | طبقة التحكم المعايرة للقرارات وكشف الانحراف OOD وبوابات الامتثال العربية والإنجليزية | `Apache-2.0` |
 | [**`J-Sigma`**](https://github.com/J-Tech-sa/J-Sigma) (`@j-tech-sa/sigma`) | مصرّف قواعد Sigma إلى OCSF عبر `6` لهجات ومحركات SQLite/DuckDB/OpenSearch المحلية | `Apache-2.0` |
-| **منصة `J-Tech`** ([starify.thej.sa](https://starify.thej.sa/)) | عائلة الأنظمة الهندسية والأمنية السيادية (`J-Agent` و`J-Star` و`J-Cyber`) | تجاري / سيادي |
+| **`J-Agent`** ([starify.thej.sa](https://starify.thej.sa/)) | الكائن الهندسي السيادي الخاص (`الكائن التقني`، مدعوم بـ `J-Star`) | تجاري / خاص |
+| **`J-Cyber`** ([starify.thej.sa](https://starify.thej.sa/)) | منصة العمليات الأمنية السيادية المستقلة (`Blue/Purple/RoE-Red`) | تجاري / خاص |
 
 ---
 
