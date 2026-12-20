@@ -26,9 +26,32 @@ export const PROOF_PACK_FONT_FILES = [
 
 export const MAX_PROOF_PACK_CSS_LOC = 400;
 
-const DATA_URI_RE = /url\(\s*["']?\s*data:/i;
-const EXTERNAL_URL_RE = /url\(\s*["']?\s*https?:/i;
 const PART_06_07_SELECTOR_RE = /\.(?:jt-composer|jt-user-msg|jt-textarea|jt-login-split|jt-btn-login)\b/;
+
+function isCssSpace(code: number): boolean {
+  return code === 32 || code === 9 || code === 10 || code === 13 || code === 12;
+}
+
+function hasCssUrlScheme(css: string, schemes: readonly string[]): boolean {
+  const lower = css.toLowerCase();
+  let pos = 0;
+  while (pos < lower.length) {
+    const idx = lower.indexOf('url(', pos);
+    if (idx < 0) return false;
+    let cursor = idx + 4;
+    while (cursor < lower.length && isCssSpace(lower.charCodeAt(cursor))) cursor += 1;
+    const q = lower.charCodeAt(cursor);
+    if (q === 34 || q === 39) {
+      cursor += 1;
+      while (cursor < lower.length && isCssSpace(lower.charCodeAt(cursor))) cursor += 1;
+    }
+    for (const scheme of schemes) {
+      if (lower.startsWith(scheme, cursor)) return true;
+    }
+    pos = idx + 4;
+  }
+  return false;
+}
 
 export interface ProofPackAssetSources {
   readonly packageRoot: string;
@@ -136,10 +159,10 @@ export function validateProofPackStyleMap(cssByFile: Readonly<Record<string, str
     if (!css.split(/\r?\n/, 2).join('\n').includes('SPDX-License-Identifier: Apache-2.0')) {
       throw new Error(`ERR_PROOF_PACK_CSS_SPDX: "${fileName}" missing SPDX header`);
     }
-    if (DATA_URI_RE.test(css)) {
+    if (hasCssUrlScheme(css, ['data:'])) {
       throw new Error(`ERR_PROOF_PACK_CSP_DATA_URI: "${fileName}" contains forbidden data: URI`);
     }
-    if (EXTERNAL_URL_RE.test(css)) {
+    if (hasCssUrlScheme(css, ['http:', 'https:'])) {
       throw new Error(`ERR_PROOF_PACK_EXTERNAL_URL: "${fileName}" contains forbidden external URL`);
     }
     if (PART_06_07_SELECTOR_RE.test(css)) {

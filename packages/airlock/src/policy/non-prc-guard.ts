@@ -28,7 +28,9 @@ function stripHostBracketsZoneAndDot(rawHost: string): string {
   if (pct >= 0) {
     host = host.slice(0, pct);
   }
-  return host.replace(/\.+$/, '');
+  let end = host.length;
+  while (end > 0 && host.charCodeAt(end - 1) === 46) end -= 1;
+  return host.slice(0, end);
 }
 
 function extractNormalizedHost(rawUrlOrHost: string): string {

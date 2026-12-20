@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import fs from 'node:fs';
-import { readFile, realpath, stat } from 'node:fs/promises';
+import { open, realpath } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { TaacError } from '@j-tech-sa/taac';
@@ -78,12 +78,18 @@ async function readSafeStaticAsset(baseDir: string, relFile: string): Promise<{ 
   if (!candidate.startsWith(realBase + path.sep)) return null;
   const resolved = await realpath(candidate).catch(() => null);
   if (!resolved || !resolved.startsWith(realBase + path.sep)) return null;
-  const info = await stat(resolved).catch(() => null);
-  if (!info || !info.isFile()) return null;
   const ext = path.extname(resolved).toLowerCase();
   const contentType = MIME_TYPES[ext];
   if (!contentType) return null;
-  return { data: await readFile(resolved), contentType };
+  const fh = await open(resolved, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0)).catch(() => null);
+  if (!fh) return null;
+  try {
+    const info = await fh.stat();
+    if (!info.isFile()) return null;
+    return { data: await fh.readFile(), contentType };
+  } finally {
+    await fh.close();
+  }
 }
 
 function parseLocaleQuery(raw: string | undefined): UiLocale {

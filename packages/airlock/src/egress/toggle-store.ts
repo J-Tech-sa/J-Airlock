@@ -76,7 +76,7 @@ export class AirlockToggleStore {
     this.allowPrivateNetwork = options?.allowPrivateNetwork ?? false;
     this.allowPublicWan = options?.allowPublicWan ?? false;
 
-    if (this.filePath && fs.existsSync(this.filePath)) {
+    if (this.filePath) {
       this.loadFromDisk();
     }
     if (this.isAirgapLocked()) {
@@ -306,15 +306,34 @@ export class AirlockToggleStore {
 
   private loadFromDisk(): void {
     if (!this.filePath) return;
-    const stat = fs.lstatSync(this.filePath);
-    if (stat.isSymbolicLink() || !stat.isFile()) {
-      throw new AirlockError(
-        AIRLOCK_ERROR_CODES.EXTERNAL_URL_INVALID,
-        `Refusing non-regular or symlinked toggle state file '${this.filePath}'`,
-        { status: 400, details: { wanEgressBytes: 0 } },
-      );
+    let fd: number;
+    try {
+      fd = fs.openSync(this.filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code === 'ENOENT') return;
+      if (code === 'ELOOP') {
+        throw new AirlockError(
+          AIRLOCK_ERROR_CODES.EXTERNAL_URL_INVALID,
+          `Refusing non-regular or symlinked toggle state file '${this.filePath}'`,
+          { status: 400, details: { wanEgressBytes: 0 } },
+        );
+      }
+      throw err;
     }
-    const rawText = fs.readFileSync(this.filePath, 'utf8');
+    let rawText: string;
+    try {
+      if (!fs.fstatSync(fd).isFile()) {
+        throw new AirlockError(
+          AIRLOCK_ERROR_CODES.EXTERNAL_URL_INVALID,
+          `Refusing non-regular or symlinked toggle state file '${this.filePath}'`,
+          { status: 400, details: { wanEgressBytes: 0 } },
+        );
+      }
+      rawText = fs.readFileSync(fd, 'utf8');
+    } finally {
+      fs.closeSync(fd);
+    }
     const parsed = JSON.parse(rawText) as Partial<ExternalToggleSnapshot>;
     const loadedRuntimes = createEmptyRuntimesMap();
     if (parsed.runtimes && typeof parsed.runtimes === 'object') {
