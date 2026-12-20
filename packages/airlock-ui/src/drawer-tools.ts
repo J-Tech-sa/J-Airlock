@@ -53,7 +53,7 @@ function getHost(ports: Readonly<Record<string, unknown>>): ConsoleActionToolHos
 const ActionIdInput = z.object({ actionId: z.string().min(1) });
 const ActionStatusOutput = z.object({ id: z.string(), status: z.string() });
 
-export function createDrawerTools(): ToolDefinition[] {
+function createReadOnlyDrawerTools(): ToolDefinition[] {
   const listTool = defineTool({
     id: 'airlock.actions.list',
     version: '1.0.0',
@@ -96,6 +96,10 @@ export function createDrawerTools(): ToolDefinition[] {
     }],
   });
 
+  return [listTool, inspectTool];
+}
+
+function createMutatingDrawerTools(): ToolDefinition[] {
   const approveTool = defineTool({
     id: 'airlock.actions.approve',
     version: '1.0.0',
@@ -216,5 +220,9 @@ export function createDrawerTools(): ToolDefinition[] {
     }],
   });
 
-  return [listTool, inspectTool, approveTool, rejectTool, revertTool, resumeTool, rerunTool];
+  return [approveTool, rejectTool, revertTool, resumeTool, rerunTool];
+}
+
+export function createDrawerTools(): ToolDefinition[] {
+  return [...createReadOnlyDrawerTools(), ...createMutatingDrawerTools()];
 }

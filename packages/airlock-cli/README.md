@@ -92,6 +92,7 @@ Global flags: `-h` / `--help`, `-v` / `--version`.
       "args": [
         "dlx",
         "@j-tech-sa/airlock-cli",
+        "proxy",
         "--profile",
         "saudi-sme",
         "--",

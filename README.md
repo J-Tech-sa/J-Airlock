@@ -20,7 +20,7 @@
   <a href="packages/airlock/package.json"><img alt="Packages: 3 v1.0.0" src="brand/assets/badge-packages.svg" height="20"></a>
   <a href="SECURITY.md"><img alt="WAN Egress: 0.0 B" src="brand/assets/badge-wan.svg" height="20"></a>
   <br>
-  <strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="https://github.com/J-Tech-sa/J-Airlock">GitHub</a> · <a href="https://starify.thej.sa/">Website</a>
+  <strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="https://github.com/J-Tech-sa/J-Airlock">GitHub</a> · <a href="https://github.com/J-Tech-sa/J-Airlock/discussions">Discussions</a> · <a href="https://starify.thej.sa/">Website</a>
 </p>
 
 ---
@@ -155,6 +155,7 @@ Add to `.mcp.json` in your repository root:
       "args": [
         "dlx",
         "@j-tech-sa/airlock-cli",
+        "proxy",
         "--profile",
         "saudi-sme",
         "--",
@@ -288,7 +289,7 @@ All measurements come directly from [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) u
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | All `24` `AIRLOCK_ERROR_CODES`, CLI/UI/crypto errors, `--resume` recovery, lazy `node:sqlite`, Strict CSP, and `audit-verify` exit codes |
 | [`AGENTS.md`](AGENTS.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) | Module map, verification workflow, coding invariants, DCO, and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) |
 
-Built and maintained in Riyadh, Saudi Arabia under **`J-Tech`** ([starify.thej.sa](https://starify.thej.sa/)). Protected marks per [`TRADEMARKS.md`](TRADEMARKS.md): **`J-Tech`**, **`J-Airlock`**, **`J-TaaC`**, **`J-Decision`**, **`J-Sigma`**, **`J-Agent`**, **`J-Star`**, and **`J-Cyber`**.
+Built and maintained in Riyadh, Saudi Arabia under **`J-Tech`** ([starify.thej.sa](https://starify.thej.sa/)) — **`4` `Apache-2.0` open-source foundations** plus **`2` private sovereign commercial flagships** (`$0.00` recurring vendor rent, `0.0 B` default WAN egress, **Saudi PDPL Article 29**). Protected marks per [`TRADEMARKS.md`](TRADEMARKS.md): **`J-Tech`**, **`J-Airlock`**, **`J-TaaC`**, **`J-Decision`**, **`J-Sigma`**, **`J-Agent`**, **`J-Star`**, and **`J-Cyber`**.
 
 | Project | Role | License |
 | :--- | :--- | :---: |
@@ -296,7 +297,8 @@ Built and maintained in Riyadh, Saudi Arabia under **`J-Tech`** ([starify.thej.s
 | [**`J-TaaC`**](https://github.com/J-Tech-sa/J-TaaC) (`@j-tech-sa/taac*`) | Runtime protocol (`definePort()` / `defineTool()`), `PiiSessionVault`, undo primitives | `Apache-2.0` |
 | [**`J-Decision`**](https://github.com/J-Tech-sa/J-Decision) (`@j-tech-sa/decision*`) | Calibrated System-1 decision control plane, conformal/OOD abstention, EN/AR gates | `Apache-2.0` |
 | [**`J-Sigma`**](https://github.com/J-Tech-sa/J-Sigma) (`@j-tech-sa/sigma`) | Sigma-to-OCSF `6`-dialect compiler and local SQLite/DuckDB/OpenSearch evaluators | `Apache-2.0` |
-| **`J-Tech` Platform** ([starify.thej.sa](https://starify.thej.sa/)) | Sovereign enterprise AI and security family (`J-Agent`, `J-Star`, `J-Cyber`) | Commercial / Sovereign |
+| **`J-Agent`** ([starify.thej.sa](https://starify.thej.sa/)) | Private sovereign engineering organism (`الكائن التقني`, powered by `J-Star`) | Commercial / Private |
+| **`J-Cyber`** ([starify.thej.sa](https://starify.thej.sa/)) | Private standalone Blue/Purple/RoE-Red SecOps control plane | Commercial / Private |
 
 ---
 

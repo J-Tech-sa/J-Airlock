@@ -76,6 +76,8 @@ pnpm run pack:release -- --skip-build
 rm -rf .tarballs
 ```
 
+> Note: `pnpm run lint:sizes` enforces `warnings=0 errors=0`, and `hono` stays pinned on `4.x` (`pnpm-workspace.yaml` + `.github/dependabot.yml` `semver-major` ignore) to match `@j-tech-sa/taac-http@0.6.0` and `@modelcontextprotocol/sdk@1.32.2`.
+
 Run the three offline blueprints under `scripts/wan-egress-guard.mjs`:
 
 ```bash
