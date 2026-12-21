@@ -87,7 +87,7 @@
     "prepublishOnly": "node -e \"if(!/pnpm/.test(process.env.npm_execpath||'')){console.error('Publish via pnpm only.');process.exit(1)}\" && pnpm run typecheck && pnpm run build"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "hono": "^4.13.27",
     "yaml": "2.9.1",
     "zod": "^4.0.0"
