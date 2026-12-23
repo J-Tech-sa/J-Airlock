@@ -47,6 +47,8 @@ const TEXT_EXTS = new Set(['.md', '.txt', '.json', '.yml', '.yaml', '.svg', '.ts
 // Constructed dynamically so this script remains self-clean
 const BANNED_STATUTE_RE = new RegExp(`\\bArt(?:icle|\\.)\\s*${'3'}${'3'}\\b`, 'i');
 const MACHINE_PATH_RE = new RegExp(`\\/(?:${['work', 'space'].join('')}|${['ho', 'me'].join('')})\\/`, 'i');
+const BANNED_RULE_CODE_RE = new RegExp('\\b' + ['Ru', 'le'].join('') + '\\s+[A-Z]\\b');
+const BANNED_INTERNAL_ID_RE = new RegExp('\\b' + ['SD', 'AIA'].join('') + '[-\\s]?P\\d+\\b', 'i');
 const BANNED_AGENTS_TERMS = [
   ['S', 'O', 'T', '/'].join(''),
   ['Pha', 'ses', '/'].join(''),
@@ -260,9 +262,14 @@ function checkMarkdownLinks(files, errors) {
 function checkRepoHygieneAndStatutes(files, errors, notes) {
   for (const f of files) {
     const ext = path.extname(f.rel);
-    if (!TEXT_EXTS.has(ext) && path.basename(f.rel) !== 'NOTICE' && path.basename(f.rel) !== 'LICENSE') continue;
+    const base = path.basename(f.rel);
+    if (!TEXT_EXTS.has(ext) && base !== 'NOTICE' && base !== 'LICENSE' && base !== 'Dockerfile') continue;
     const raw = fs.readFileSync(f.abs, 'utf8');
     if (BANNED_STATUTE_RE.test(raw)) errors.push(`ERR_BANNED_STATUTE_LEAK: ${f.rel}`);
+    if (f.rel !== 'scripts/verify-oss-gates.mjs') {
+      if (BANNED_RULE_CODE_RE.test(raw)) errors.push(`ERR_INTERNAL_RULE_CODE_LEAK: ${f.rel}`);
+      if (BANNED_INTERNAL_ID_RE.test(raw)) errors.push(`ERR_INTERNAL_ID_LEAK: ${f.rel}`);
+    }
     if (MACHINE_PATH_RE.test(raw)) {
       if (f.rel === 'pnpm-workspace.yaml' || f.rel === 'pnpm-lock.yaml') {
         notes.push(`NOTE_PRIVATE_STAGED_FILE_REF: ${f.rel} contains local file override (strip before public push)`);

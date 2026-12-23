@@ -155,6 +155,9 @@ jobs:
 
       - name: Generate CycloneDX SBOM (zero devDependencies)
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        env:
+          SYFT_SOURCE_NAME: j-airlock
+          SYFT_SOURCE_VERSION: ${{ env.VERSION }}
         with:
           path: ${{ runner.temp }}/sbom-stage
           format: cyclonedx-json

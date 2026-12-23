@@ -83,7 +83,7 @@ level: high`,
 id: f1000004-d403-4000-9e00-a1b2c3d40024
 name: airlock-pol-003
 status: stable
-description: Detects Rule B RBAC violations including read-only auditor (rank <= 15) mutation attempts and unverified or forged identity claims.
+description: Detects strict 4-role RBAC violations including read-only auditor (rank <= 15) mutation attempts and unverified or forged identity claims.
 author: J-Tech Airlock Team
 date: 2026-12-17
 license: Apache-2.0
@@ -107,7 +107,7 @@ detection:
       - ERR_RBAC_DENIED
   condition: sel_auditor_mutate or sel_low_rank_mutate or sel_rbac_err
 falsepositives:
-  - Negative authorization smoke tests verifying fail-closed Rule B enforcement
+  - Negative authorization smoke tests verifying fail-closed RBAC enforcement
 level: critical`,
   }),
   Object.freeze({
