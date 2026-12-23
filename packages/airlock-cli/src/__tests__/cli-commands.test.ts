@@ -189,7 +189,7 @@ describe('airlock-cli argv and core subcommands', () => {
     assert.match(err.error.hint ?? '', /@duckdb\/node-api/);
   });
 
-  it('enforces Rule B auditor deny and missing transaction usage on rewind', async () => {
+  it('enforces 4-role RBAC auditor deny and missing transaction usage on rewind', async () => {
     const denyRes = await runAirlockCli(['rewind', '--role', 'auditor', '--json', 'tx_missing_01']);
     assert.equal(denyRes.exitCode, 1);
     const denyJson = JSON.parse(denyRes.stderr) as { ok: boolean; error: { code: string } };

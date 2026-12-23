@@ -20,7 +20,7 @@ const STYLES_DIR = path.join(SRC_DIR, 'styles');
 const PART0607_RE = /\.jt-composer|\.jt-user-msg|\.jt-textarea|\.jt-login-split|\.jt-btn-login/;
 const DATA_URI_RE = /url\(\s*["']?data:/i;
 const BANNED_ART_RE = new RegExp('\\bArt(?:icle|\\.)\\s*3' + '3\\b|المادة\\s*(?:3' + '3|٣' + '٣)', 'i');
-const RULE_D_RE = /<kbd\b|\bkeydown\b|data-shortcut|aria-keyshortcuts/i;
+const KEYBOARD_TRAP_RE = /<kbd\b|\bkeydown\b|data-shortcut|aria-keyshortcuts/i;
 
 const BANNED_DEMO_LITERALS = [
   ['#TRV', '-204'].join(''),
@@ -56,7 +56,7 @@ async function listSrcFiles(dir: string, out: string[]): Promise<void> {
   }
 }
 
-describe('@j-tech-sa/airlock-ui CSS, Assets, i18n, Rule D/W/R & Zero-Demo Hygiene', () => {
+describe('@j-tech-sa/airlock-ui CSS, Assets, i18n, UI Text & Zero-Demo Hygiene', () => {
   it('verifies CSS layer files <= 400 LOC, jt-taac-bridge.css 50-65 LOC, no Geist, SPDX, and zero banned selectors', async () => {
     const cssFiles = ['jt-tokens.css', 'jt-base.css', 'jt-chrome.css', 'jt-components.css', 'jt-taac-bridge.css'];
     for (const file of cssFiles) {
@@ -100,7 +100,7 @@ describe('@j-tech-sa/airlock-ui CSS, Assets, i18n, Rule D/W/R & Zero-Demo Hygien
     assert.equal(fonts.includes('geist-latin.woff2'), false, 'geist-latin.woff2 must not be bundled');
   });
 
-  it('enforces EN/AR key parity, formatI18nTemplate, Rule W, Rule R, and XSS-safe bidi escaping', () => {
+  it('enforces EN/AR key parity, formatI18nTemplate, plain-language copy, Latin brand marks, and XSS-safe bidi escaping', () => {
     assert.equal(RULE_W_CS_TERMS.length, 9);
     assert.equal(RULE_W_CI_TERMS.length, 21);
     assert.deepEqual(Object.keys(CONSOLE_I18N.en).sort(), Object.keys(CONSOLE_I18N.ar).sort());
@@ -125,7 +125,7 @@ describe('@j-tech-sa/airlock-ui CSS, Assets, i18n, Rule D/W/R & Zero-Demo Hygien
     assert.ok(scanUiTextHygiene('Sign In', 'en').includes('Scope:Sign In'));
   });
 
-  it('guarantees zero hardcoded demo IDs, zero Rule D keyboard traps, and zero banned statute across src/', async () => {
+  it('guarantees zero hardcoded demo IDs, zero keyboard-shortcut traps, and zero banned statute across src/', async () => {
     const files: string[] = [];
     await listSrcFiles(SRC_DIR, files);
     assert.ok(files.length >= 10);
@@ -134,7 +134,7 @@ describe('@j-tech-sa/airlock-ui CSS, Assets, i18n, Rule D/W/R & Zero-Demo Hygien
       const text = await readFile(abs, 'utf8');
       assert.equal(BANNED_ART_RE.test(text), false, `${rel} leaked banned statutory article`);
       if (!rel.endsWith('i18n-css-hygiene.test.ts')) {
-        assert.equal(RULE_D_RE.test(text), false, `${rel} violates Rule D keyboard prohibition`);
+        assert.equal(KEYBOARD_TRAP_RE.test(text), false, `${rel} violates zero keyboard-shortcut prohibition`);
       }
       for (const lit of BANNED_DEMO_LITERALS) {
         assert.equal(text.includes(lit), false, `${rel} contains banned demo literal`);

@@ -23,15 +23,15 @@ import {
   verifySovereignProofPack,
 } from '../index.js';
 
-const RULE_W_CS = ['AST', 'DAG', 'DDL', 'JCS', 'NDJSON', 'MRL', 'UDS', 'BPE', 'WAL'];
-const RULE_W_CI = ['Tarjan', 'Myers diff', 'QVAC', 'SIMD', 'Synthesis', 'synthesized', 'GBNF', 'Float64', 'FP64', 'HMAC', 'TOCTOU', 'Bitmask', 'AsyncLocalStorage', 'KV cache', 'POSIX', 'mTLS', 'LoRA', 'DPO', 'EWC', 'SQLite', 'Wasm'];
+const JARGON_CS = ['AST', 'DAG', 'DDL', 'JCS', 'NDJSON', 'MRL', 'UDS', 'BPE', 'WAL'];
+const JARGON_CI = ['Tarjan', 'Myers diff', 'QVAC', 'SIMD', 'Synthesis', 'synthesized', 'GBNF', 'Float64', 'FP64', 'HMAC', 'TOCTOU', 'Bitmask', 'AsyncLocalStorage', 'KV cache', 'POSIX', 'mTLS', 'LoRA', 'DPO', 'EWC', 'SQLite', 'Wasm'];
 const BANNED_STATUTE_RE = new RegExp('\\bArt(?:icle|\\.)\\s*3' + '3\\b|المادة\\s*(?:3' + '3|٣' + '٣)', 'i');
 const AR_PHONETICS = /(?:جاي|جي)[\s-]*(?:تك|تيك|إيرلوك|ايرلوك|سيجما|تاسك|ديسيجن|أيجنت|ايجنت|سايبر|ستار)|(?:أوبن|اوبن)[\s-]*كلو/;
 
-function scanRuleWTerms(text: string): string[] {
+function scanJargonTerms(text: string): string[] {
   const hits: string[] = [];
-  for (const t of RULE_W_CS) if (new RegExp(`\\b${t.replace(/\s+/g, '\\s+')}\\b`).test(text)) hits.push(t);
-  for (const t of RULE_W_CI) if (new RegExp(`\\b${t.replace(/\s+/g, '\\s+')}\\b`, 'i').test(text)) hits.push(t);
+  for (const t of JARGON_CS) if (new RegExp(`\\b${t.replace(/\s+/g, '\\s+')}\\b`).test(text)) hits.push(t);
+  for (const t of JARGON_CI) if (new RegExp(`\\b${t.replace(/\s+/g, '\\s+')}\\b`, 'i').test(text)) hits.push(t);
   return hits;
 }
 
@@ -84,14 +84,14 @@ describe('Sovereign Proof Pack, Hybrid ML-DSA-65 Audit Verification & 6-Vector T
         assert.equal(/<style[\s>]/i.test(html), false, `${label}: inline <style> forbidden`);
         assert.equal(/\sstyle=/i.test(html), false, `${label}: inline style= forbidden`);
         assert.equal(/url\(["']?data:/i.test(html), false, `${label}: data: URI forbidden`);
-        assert.equal(/<kbd[\s>]|data-shortcut=|aria-keyshortcuts=/i.test(html), false, `${label}: Rule D forbidden`);
+        assert.equal(/<kbd[\s>]|data-shortcut=|aria-keyshortcuts=/i.test(html), false, `${label}: keyboard shortcut markup forbidden`);
         assert.equal(/\.(?:jt-composer|jt-user-msg|jt-textarea|jt-login-split|jt-btn-login)\b/.test(html), false);
         assert.ok(html.includes('logo-cyan-rev.png') && html.includes('logo-cyan.png'), `${label}: missing logo lockup`);
         const footerMatch = html.match(/<footer class="pp-footer">[\s\S]*?<\/footer>/);
         assert.ok(footerMatch && !footerMatch[0].replace(/alt="J-Tech"/g, '').toLowerCase().includes('j-tech'));
         assert.equal(BANNED_STATUTE_RE.test(html), false, `${label}: banned statutory article`);
         assert.equal(AR_PHONETICS.test(html), false, `${label}: AR phonetics forbidden`);
-        assert.deepEqual(scanRuleWTerms(html), [], `${label}: Rule W leak`);
+        assert.deepEqual(scanJargonTerms(html), [], `${label}: internal jargon leak`);
         assert.equal(html.includes('`'), false, `${label}: raw Markdown backtick forbidden`);
         assert.equal(html.includes('<bdi dir="ltr"><code class="jt-mono">0.0 B WAN</code></bdi>'), true, `${label}: expected structured WAN code span`);
         assert.equal(html.includes('<bdi dir="ltr"><code class="jt-mono">Ed25519 + ML-DSA-65</code></bdi>'), true, `${label}: expected structured custody code span`);
@@ -107,7 +107,7 @@ describe('Sovereign Proof Pack, Hybrid ML-DSA-65 Audit Verification & 6-Vector T
 
       assert.equal(arHtml.includes('<select id="pp-domain-select" class="jt-select" dir="rtl"'), true);
       assert.equal(enHtml.includes('<select id="pp-domain-select" class="jt-select" dir="ltr"'), true);
-      assert.deepEqual(scanRuleWTerms(summaryMd), []);
+      assert.deepEqual(scanJargonTerms(summaryMd), []);
       assert.equal(BANNED_STATUTE_RE.test(summaryMd), false);
       assert.equal(summaryMd.includes('ERR_AIRLOCK_EGRESS_DISABLED'), true);
       assert.equal(summaryMd.includes(legacyEgressCode), false);

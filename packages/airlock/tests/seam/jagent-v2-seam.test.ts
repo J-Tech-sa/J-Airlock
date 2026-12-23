@@ -148,7 +148,7 @@ describe('Downstream Host Seam Conformance (ExternalAddonPortLike & OutboundPriv
         ZatcaExternalDeniedError,
       );
 
-      // Rule B RBAC
+      // 4-role RBAC
       assert.throws(() => addon.setToggleState({ masterEnabled: true }, 'auditor'), AirlockForbiddenError);
       assert.throws(() => addon.setToggleState({ masterEnabled: true }, 'user'), AirlockForbiddenError);
 

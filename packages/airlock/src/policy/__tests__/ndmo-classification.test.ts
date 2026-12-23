@@ -38,7 +38,7 @@ import {
   verifySovereignProofPack,
 } from '../../report/index.js';
 
-const RULE_W_RE = /\b(?:AST|DAG|WAL|HMAC|TOCTOU|SQLite)\b/;
+const JARGON_RE = /\b(?:AST|DAG|WAL|HMAC|TOCTOU|SQLite)\b/;
 
 test('NDMO policy covers all 4 tiers, internal vs external, unlabeled fail-closed, and retention bounds', () => {
   assert.deepEqual([...NDMO_DATA_CLASSIFICATIONS], ['public', 'restricted', 'confidential', 'top_secret']);
@@ -316,7 +316,7 @@ test('ocsf-agent-v1 telemetry stamping and JFlightOcsfRecord ndmoGovernance hash
   assert.equal(tampered.valid, false);
 });
 
-test('Proof Pack stamps NDMO metadata cleanly (0 Rule W, 0 backticks) and audit-verify handles v1.0.0 + malformed NDMO', async () => {
+test('Proof Pack stamps NDMO metadata cleanly (0 internal jargon, 0 backticks) and audit-verify handles v1.0.0 + malformed NDMO', async () => {
   const tmp = await mkdtemp(path.join(os.tmpdir(), 'airlock-ndmo-pp-'));
   try {
     const packDir = path.join(tmp, 'pack');
@@ -343,16 +343,16 @@ test('Proof Pack stamps NDMO metadata cleanly (0 Rule W, 0 backticks) and audit-
     ]);
     assert.match(md, /NDMO Classification/);
     assert.match(md, /90 days/);
-    assert.equal(RULE_W_RE.test(md), false);
+    assert.equal(JARGON_RE.test(md), false);
     assert.match(enHtml, /NDMO Classification/);
     assert.match(enHtml, /<bdi dir="ltr" class="jt-mono">restricted<\/bdi>/);
     assert.match(enHtml, /90 days/);
     assert.equal(enHtml.includes('`'), false);
-    assert.equal(RULE_W_RE.test(enHtml), false);
+    assert.equal(JARGON_RE.test(enHtml), false);
     assert.match(arHtml, /تصنيف البيانات \(NDMO\)/);
     assert.match(arHtml, /90 يوماً/);
     assert.equal(arHtml.includes('`'), false);
-    assert.equal(RULE_W_RE.test(arHtml), false);
+    assert.equal(JARGON_RE.test(arHtml), false);
 
     const okRes = await verifySovereignProofPack(packDir);
     assert.equal(okRes.exitCode, 0);
