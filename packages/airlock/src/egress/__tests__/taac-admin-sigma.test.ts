@@ -17,7 +17,7 @@ import {
 import { createAirlockAdminToolset } from '../taac-admin-tools.js';
 
 describe('J-TaaC Admin Tools, SqliteSigmaEngine Telemetry & External/Privacy Port Adapters', () => {
-  it('enforces boot-time goldenTests, Rule B RBAC, and dryRun -> execute -> LIFO undo on Door 1 admin tools', async () => {
+  it('enforces boot-time goldenTests, 4-role RBAC, and dryRun -> execute -> LIFO undo on Door 1 admin tools', async () => {
     const airlock = createDoor1EgressAirlock({
       config: { budgetCaps: { maxSessionTokens: 4000, maxSessionSpendSar: 10 } },
     });

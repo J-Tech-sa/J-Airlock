@@ -25,7 +25,7 @@ const PUBLIC_DNS_MOCK: DnsLookupFn = async () => [{ address: '93.184.216.34', fa
 const LOCAL_DNS_MOCK: DnsLookupFn = async () => [{ address: '127.0.0.1', family: 4 }];
 
 describe('Door 1 Toggle Store, Precedence, 8 Runtimes, Routing & Budget/Loop Guards', () => {
-  it('defaults masterEnabled and all 8 runtimes to false and enforces Rule B admin RBAC', () => {
+  it('defaults masterEnabled and all 8 runtimes to false and enforces 4-role admin RBAC', () => {
     const store = new AirlockToggleStore();
     const snap = store.getSnapshot();
     assert.equal(snap.masterEnabled, false);

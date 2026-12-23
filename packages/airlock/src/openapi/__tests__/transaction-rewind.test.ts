@@ -259,7 +259,7 @@ function createGenericOrderHarness(opts?: {
 function assertCardClean(card: ReturnType<typeof buildPartialUndoRecoveryCard>): void {
   for (const [key, val] of Object.entries(card)) {
     if (typeof val !== 'string') continue;
-    assert.deepEqual(findRuleWViolations(val), [], `Rule W violation in recoveryCard.${key}: ${val}`);
+    assert.deepEqual(findRuleWViolations(val), [], `Plain-language violation in recoveryCard.${key}: ${val}`);
   }
 }
 
@@ -275,7 +275,7 @@ function assertErrorZeroRawPii(err: unknown, rawNeedles: readonly string[]): voi
 }
 
 describe('Tier B Transaction Host, SQLite WAL Pragmas, TOCTOU 409, LIFO & Partial-Rewind Recovery', () => {
-  it('enforces SqliteWalUndoLedger WAL pragmas on file-backed DB and Rule B auditor 403 RBAC', async () => {
+  it('enforces SqliteWalUndoLedger WAL pragmas on file-backed DB and 4-role RBAC auditor 403', async () => {
     const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'airlock-wal-pragmas-'));
     const dbPath = path.join(tmpDir, 'ledger.db');
     const ledger = new SqliteWalUndoLedger(dbPath);
@@ -360,7 +360,7 @@ describe('Tier B Transaction Host, SQLite WAL Pragmas, TOCTOU 409, LIFO & Partia
     }
   });
 
-  it('closes partial-rewind HTTP 500 recovery: UNDO_FAILED, Rule W card, --resume, idempotency, .jflight & TierBOpenApiHost', async () => {
+  it('closes partial-rewind HTTP 500 recovery: UNDO_FAILED, plain-language recovery card, --resume, idempotency, .jflight & TierBOpenApiHost', async () => {
     assert.equal(RULE_W_BANNED_TERMS.length, 29);
     assert.deepEqual(findRuleWViolations('SQLite WAL TOCTOU JCS synthetic'), ['TOCTOU', 'JCS', 'SQLite', 'WAL']);
     assert.deepEqual(findRuleWViolations('synthetic data without jargon'), []);
