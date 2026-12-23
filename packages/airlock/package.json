@@ -87,8 +87,8 @@
     "prepublishOnly": "node -e \"if(!/pnpm/.test(process.env.npm_execpath||'')){console.error('Publish via pnpm only.');process.exit(1)}\" && pnpm run typecheck && pnpm run build"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "hono": "^4.13.27",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "hono": "^4.13.28",
     "yaml": "2.9.1",
     "zod": "^4.0.0"
   },
@@ -97,10 +97,10 @@
     "@j-tech-sa/decision": ">=1.1.0 <2.0.0",
     "@j-tech-sa/decision-llama": ">=1.1.0 <2.0.0",
     "@j-tech-sa/decision-taac": ">=1.1.0 <2.0.0",
-    "@j-tech-sa/sigma": ">=1.0.0 <2.0.0",
-    "@j-tech-sa/taac": ">=0.6.0 <1.0.0",
-    "@j-tech-sa/taac-http": ">=0.6.0 <1.0.0",
-    "@j-tech-sa/taac-mcp": ">=0.6.0 <1.0.0"
+    "@j-tech-sa/sigma": ">=1.1.0 <2.0.0",
+    "@j-tech-sa/taac": ">=0.7.0 <1.0.0",
+    "@j-tech-sa/taac-http": ">=0.7.0 <1.0.0",
+    "@j-tech-sa/taac-mcp": ">=0.7.0 <1.0.0"
   },
   "peerDependenciesMeta": {
     "@duckdb/node-api": {
@@ -114,10 +114,10 @@
     "@j-tech-sa/decision": "1.1.0",
     "@j-tech-sa/decision-llama": "1.1.0",
     "@j-tech-sa/decision-taac": "1.1.0",
-    "@j-tech-sa/sigma": "1.0.0",
-    "@j-tech-sa/taac": "0.6.0",
-    "@j-tech-sa/taac-http": "0.6.0",
-    "@j-tech-sa/taac-mcp": "0.6.0",
+    "@j-tech-sa/sigma": "1.1.0",
+    "@j-tech-sa/taac": "0.7.0",
+    "@j-tech-sa/taac-http": "0.7.0",
+    "@j-tech-sa/taac-mcp": "0.7.0",
     "@types/node": "22.20.8",
     "typescript": "5.9.3"
   }

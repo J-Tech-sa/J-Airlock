@@ -27,8 +27,8 @@ All three J-Airlock packages target Node.js >= 22.18.0 and rely strictly on
 permissive third-party dependencies verified against pnpm-lock.yaml.
 
 1. Direct Runtime Dependencies
-   - @modelcontextprotocol/sdk (1.32.2) — License: MIT — Copyright (c) 2024 Anthropic, PBC
-   - hono (4.13.27) — License: MIT — Copyright (c) 2021 - present, Yusuke Wada and Hono contributors
+   - @modelcontextprotocol/sdk (1.32.3) — License: MIT — Copyright (c) 2024 Anthropic, PBC
+   - hono (4.13.28) — License: MIT — Copyright (c) 2021 - present, Yusuke Wada and Hono contributors
    - yaml (2.9.1) — License: ISC — Copyright Eemeli Aro <eemeli@gmail.com>
    - zod (4.6.7) — License: MIT — Copyright (c) 2025 Colin McDonnell
 
@@ -39,15 +39,15 @@ permissive third-party dependencies verified against pnpm-lock.yaml.
      Optional local CUDA J-Decision-4B backend.
    - @j-tech-sa/decision-taac (1.1.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
      ShadowOverrideLogger, verifyMlDsa65, and canonical PdplUnmaskedPiiError.
-   - @j-tech-sa/sigma (1.0.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+   - @j-tech-sa/sigma (1.1.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
      Sigma-to-OCSF 6-dialect compiler and SQLite/DuckDB evaluators.
-   - @j-tech-sa/taac (0.6.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+   - @j-tech-sa/taac (0.7.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
      defineTool, definePort, PiiSessionVault, and runtime primitives.
-   - @j-tech-sa/taac-http (0.6.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+   - @j-tech-sa/taac-http (0.7.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
      REST proxy and Hono HTTP adapter.
-   - @j-tech-sa/taac-mcp (0.6.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+   - @j-tech-sa/taac-mcp (0.7.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
      MCP gateway and stdio/HTTP adapters.
-   - @j-tech-sa/taac-ui (0.6.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+   - @j-tech-sa/taac-ui (0.7.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
      Headless theme CSS generator and UI masking helpers (airlock-ui / airlock-cli only).
 
 3. Optional Dependency & Platform Bindings

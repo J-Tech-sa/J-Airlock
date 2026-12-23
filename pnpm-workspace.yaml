@@ -10,10 +10,10 @@ autoInstallPeers: false
 strictPeerDependencies: true
 
 overrides:
-  hono: "4.13.27"
+  hono: "4.13.28"
   zod: "4.6.7"
   yaml: "2.9.1"
-  "@modelcontextprotocol/sdk": "1.32.2"
+  "@modelcontextprotocol/sdk": "1.32.3"
   "@duckdb/node-api": "2.0.1-r.1"
   "@standard-schema/spec": "1.1.0"
   "@hono/node-server": "2.1.6"
@@ -28,4 +28,8 @@ overrides:
   "@tanstack/store": "0.11.3"
 
 minimumReleaseAgeExclude:
-  - '@j-tech-sa/sigma@1.0.0'
+  - '@j-tech-sa/sigma@1.1.0'
+  - '@j-tech-sa/taac-http@0.7.0'
+  - '@j-tech-sa/taac-mcp@0.7.0'
+  - '@j-tech-sa/taac-ui@0.7.0'
+  - '@j-tech-sa/taac@0.7.0'
