@@ -28,7 +28,7 @@ Node.js >= 22.18.0. @j-tech-sa/airlock, @j-tech-sa/taac, @j-tech-sa/taac-http,
 and @j-tech-sa/taac-ui are declared as peerDependencies.
 
 Additional peerDependency:
-   - @j-tech-sa/airlock (>=1.0.0 <2.0.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+   - @j-tech-sa/airlock (>=1.1.0 <2.0.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
 
 1. Direct Runtime Dependencies
    - hono (4.13.28) — License: MIT — Copyright (c) 2021 - present, Yusuke Wada and Hono contributors
