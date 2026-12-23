@@ -120,7 +120,7 @@ export function buildPartialUndoRecoveryCard(record: PartialUndoRecoveryRecord):
     if (typeof val !== 'string') continue;
     const violations = findRuleWViolations(val);
     if (violations.length > 0) {
-      throw new AirlockError(AIRLOCK_ERROR_CODES.EXTERNAL_RUNTIME_FAILED, `Rule W violation in '${field}': ${violations.join(', ')}`, {
+      throw new AirlockError(AIRLOCK_ERROR_CODES.EXTERNAL_RUNTIME_FAILED, `Plain-language copy violation in '${field}': ${violations.join(', ')}`, {
         status: 500, details: { field, violations, wanEgressBytes: 0 },
       });
     }
