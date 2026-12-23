@@ -74,11 +74,12 @@ const PACKAGE_SPECS = [
       if (pkg.bin?.airlock !== './dist/cli-bin.js') {
         failPack(`airlock-cli bin['airlock'] mismatch: ${JSON.stringify(pkg.bin)}`);
       }
-      if (pkg.dependencies?.['@j-tech-sa/airlock'] !== '^1.0.0') {
-        failPack(`airlock-cli dependency @j-tech-sa/airlock expected ^1.0.0, got ${pkg.dependencies?.['@j-tech-sa/airlock']}`);
+      const expectedRange = `^${pkg.version}`;
+      if (pkg.dependencies?.['@j-tech-sa/airlock'] !== expectedRange) {
+        failPack(`airlock-cli dependency @j-tech-sa/airlock expected ${expectedRange}, got ${pkg.dependencies?.['@j-tech-sa/airlock']}`);
       }
-      if (pkg.dependencies?.['@j-tech-sa/airlock-ui'] !== '^1.0.0') {
-        failPack(`airlock-cli dependency @j-tech-sa/airlock-ui expected ^1.0.0, got ${pkg.dependencies?.['@j-tech-sa/airlock-ui']}`);
+      if (pkg.dependencies?.['@j-tech-sa/airlock-ui'] !== expectedRange) {
+        failPack(`airlock-cli dependency @j-tech-sa/airlock-ui expected ${expectedRange}, got ${pkg.dependencies?.['@j-tech-sa/airlock-ui']}`);
       }
     },
   },

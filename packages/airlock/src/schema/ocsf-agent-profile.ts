@@ -7,7 +7,11 @@ import {
   type SigmaSchemaProfile,
   type SigmaSchemaRegistry,
 } from '@j-tech-sa/sigma';
-import type { AirlockDoorKind } from './config.js';
+import {
+  NdmoDataClassificationSchema,
+  NdmoRetentionDaysSchema,
+  type AirlockDoorKind,
+} from './config.js';
 
 z.config({ jitless: true });
 
@@ -101,6 +105,8 @@ export const OCSF_AGENT_UNMAPPED_FIELDS: readonly string[] = Object.freeze([
   'flight_entry_sha256',
   'flight_sig_alg',
   'flight_integrity_status',
+  'ndmo_classification',
+  'ndmo_retention_days',
 ] as const);
 
 export const OCSF_AGENT_FIELD_MAPPINGS: Readonly<Record<string, string>> = Object.freeze({
@@ -124,6 +130,8 @@ export const OCSF_AGENT_FIELD_MAPPINGS: Readonly<Record<string, string>> = Objec
   'pii.vault_mode': 'unmapped.pii_vault_mode',
   'flight.sig_alg': 'unmapped.flight_sig_alg',
   'flight.integrity_status': 'unmapped.flight_integrity_status',
+  'ndmo.classification': 'unmapped.ndmo_classification',
+  'ndmo.retention_days': 'unmapped.ndmo_retention_days',
 });
 
 export const OCSF_AGENT_KEYWORD_SEARCH_COLUMNS: readonly string[] = Object.freeze([
@@ -136,7 +144,7 @@ export function createOcsfAgentSchemaRegistry(): SigmaSchemaRegistry {
   return createDefaultSchemaRegistry().extend({
     id: OCSF_AGENT_SCHEMA_PROFILE_ID,
     description:
-      'J-Airlock ocsf-agent-v1 telemetry profile extending ocsf-extended-v1 (99 columns, 34 new allowlisted unmapped keys, 294 total unmapped aliases)',
+      'J-Airlock ocsf-agent-v1 telemetry profile extending ocsf-extended-v1 (99 columns, 36 new allowlisted unmapped keys, 298 total unmapped aliases)',
     extraColumns: OCSF_AGENT_EXTRA_COLUMNS,
     fieldMappings: OCSF_AGENT_FIELD_MAPPINGS,
     unmappedFields: OCSF_AGENT_UNMAPPED_FIELDS,
@@ -184,6 +192,15 @@ export const NonTransactionalReceiptSchema = z.object({
   wanEgressBytes: z.number().int().nonnegative(),
 });
 
+export const NdmoGovernanceReceiptSchema = z
+  .object({
+    classification: NdmoDataClassificationSchema.optional(),
+    retentionDays: NdmoRetentionDaysSchema.optional(),
+  })
+  .refine((v) => v.classification !== undefined || v.retentionDays !== undefined, {
+    message: 'ndmoGovernance must specify classification or retentionDays',
+  });
+
 export const JFlightOcsfRecordSchema = z.object({
   flightRecordVersion: z.literal('jflight-v1'),
   eventUid: z.string().min(1).max(128),
@@ -217,7 +234,10 @@ export const JFlightOcsfRecordSchema = z.object({
       decisionBackend: z.enum(['layer0_only', 'local_4b_q4_0', 'cloud_no_logits']),
     })
     .optional(),
+  ndmoGovernance: NdmoGovernanceReceiptSchema.optional(),
 });
+
+export type NdmoGovernanceReceipt = z.infer<typeof NdmoGovernanceReceiptSchema>;
 
 export type TierAReversibilityReceipt = z.infer<typeof TierAReversibilityReceiptSchema>;
 export type TierBReversibilityReceipt = z.infer<typeof TierBReversibilityReceiptSchema>;

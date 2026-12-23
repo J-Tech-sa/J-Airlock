@@ -5,6 +5,41 @@ All notable changes to **`J-Airlock`** (`@j-tech-sa/airlock`, `@j-tech-sa/airloc
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-23
+
+### Added
+
+- **Optional NDMO Classification & Retention Pass-Through Hook (`@j-tech-sa/airlock`, `@j-tech-sa/airlock-cli`):**
+  - Added `NDMO_DATA_CLASSIFICATIONS` (`public`, `restricted`, `confidential`, `top_secret`), `NDMO_CLASSIFICATION_RANKS`, `NdmoDataClassificationSchema`, `NdmoRetentionDaysSchema` (`0..36500` integer days), `NdmoGovernanceHook`, and `NdmoClassificationPolicy` in `@j-tech-sa/airlock/schema`.
+  - Added `NDMO_CLASSIFICATION_DENIED: 'ERR_NDMO_CLASSIFICATION_DENIED'` (`403`) to `AIRLOCK_ERROR_CODES` (`24 -> 25`) and exported `NdmoClassificationDeniedError`.
+  - Added `packages/airlock/src/policy/ndmo-classification.ts` with `assertNdmoEgressPolicy()` enforcing `403 ERR_NDMO_CLASSIFICATION_DENIED` strictly before `503 ERR_AIRLOCK_EGRESS_DISABLED` across Door 1 `invoke`, `stream`, and `invokeMcpRelay`, plus `AirlockRiskGateHost` rule integration.
+  - Extended `ocsf-agent-v1` to `99` SQL columns, `36` new allowlisted unmapped keys (`+ndmo_classification`, `+ndmo_retention_days`), and `298` total unmapped aliases (`+ndmo.classification`, `+ndmo.retention_days`, `allowArbitraryUnmappedKeys: false`).
+  - Added optional `ndmoGovernance` on `JFlightOcsfRecord` covered by `recordSha256` (preserving identical hashes for `v1.0.0` records without it).
+  - Added `packages/airlock/src/report/ndmo-proof-pack.ts` stamping optional `ndmoGovernance` into `summary.json`, `summary.md`, and `proof-pack.{en,ar}.html` (`0` raw backticks, `<bdi dir="ltr">`). Updated `verifySovereignProofPack()` (`j-airlock audit-verify`) to remain backward-compatible with `v1.0.0` packs lacking `ndmoGovernance` while failing closed (`exitCode: 1`, `ERR_INVALID_NDMO_METADATA`) on malformed or empty `ndmoGovernance`.
+  - Added optional `--ndmo-classification <tier>` and `--retention-days <days>` flags on `j-airlock report` (exit `2` on invalid values).
+- **`J-Sigma v1.1.0` Rule Provenance Pass-Through (`@j-tech-sa/airlock/recorder`):**
+  - Propagated optional `sourceSha256`, `level`, `tags`, and `schemaProfileId` fields onto `CompiledAirlockSiemRule` and `CompiledRuleOutputSchema` when supplied (`28 × 6 = 168` compiled outputs populated).
+- **Hardened Offline Container Kit (`Dockerfile`, `.dockerignore`, `docker-compose.airgap.yml`, `docs/DEPLOYMENT.md` §7):**
+  - Added multi-stage digest-pinned `Dockerfile` (`node:22.24.0-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298`, non-root `10001:10001`, read-only `/app`, `npm`/`npx`/`corepack`/`yarn` stripped, `J_AIRLOCK_AIRGAP_LOCK=1`, `NO_PROXY=*`, lean `--no-optional` default, optional `PNPM_TGZ`/`PNPM_STORE_TAR` offline build args, `0` runtime dependencies added).
+  - Added `.dockerignore` and `docker-compose.airgap.yml` (`network_mode: "none"` default service plus opt-in `ui` profile on `internal: true` network bound strictly to `127.0.0.1:4480`).
+  - Documented offline vendored builds, `.sha256` air-gap image transfer, and hardened runtime flags in `docs/DEPLOYMENT.md` §7.
+- **`J-TaaC v0.7.0` W3C `traceparent` Compatibility & Measured Suite Total:**
+  - Verified `generateTraceId`, `isValidTraceId`, `parseTraceparent`, and `resolveTraceContext` compatibility from `@j-tech-sa/taac@0.7.0`.
+  - Documented the measured aggregate unit/integration test suite result: **`106/106` passing across `19` suites / `25` `.test.ts` files** (`@j-tech-sa/airlock`: `88` [`86` offline + `2` loopback] / `15` suites; `@j-tech-sa/airlock-ui`: `7` / `2` suites; `@j-tech-sa/airlock-cli`: `11` / `2` suites; `0` failed, `0` skipped, `0` cancelled).
+
+### Changed
+
+- Bumped all three packages to `1.1.0` (`@j-tech-sa/airlock-ui` peer `@j-tech-sa/airlock >=1.1.0 <2.0.0`, `CLI_VERSION = '1.1.0'`, `drawer-server.ts` `openApiVersion: '1.1.0'`, `brand/assets/badge-packages.svg` `3 v1.1.0`, `packages/airlock-cli/NOTICE` internal `^1.1.0`).
+- Upgraded upstream dependencies with `0` transitive version bumps, additions, or removals in `pnpm-lock.yaml`: `@j-tech-sa/taac{,-http,-mcp,-ui}` `0.6.0 -> 0.7.0` (fixing the `0.x` SemVer trap `^0.6.0 -> ^0.7.0` in `@j-tech-sa/airlock-cli`), `@j-tech-sa/sigma` `1.0.0 -> 1.1.0`, `hono` `4.13.27 -> 4.13.28` (pinned on `4.x`), and `@modelcontextprotocol/sdk` `1.32.2 -> 1.32.3` (superseding Dependabot PR `#10`). Updated all `4` `NOTICE` files and `pnpm-workspace.yaml` `minimumReleaseAgeExclude` (`5` newly published `@j-tech-sa/*` packages; obsolete `@j-tech-sa/sigma@1.0.0` removed).
+- Updated `packages/airlock/api-snapshot.json` (`frozenTotalEntries: 491`, `frozenUniqueEntries: 485`, `rootExportCount: 558` — all `491` frozen / `485` unique baseline contract entries preserved).
+- Updated `scripts/pack-release.mjs` to validate dynamic `^${pkg.version}` workspace ranges instead of hardcoded `'^1.0.0'`.
+
+### Fixed
+
+- Fixed TypeScript SDK Quickstart calls in `README.md`, `README.ar.md`, and `packages/airlock/README.md` to use `createGccAirlockPolicyProfile('saudi-sme')` (positional string argument matching the actual signature instead of `{ profileId: 'saudi-sme' }`).
+- Updated `SECURITY.md` supported versions (`1.1.x` supported, `1.0.x` maintenance) and `.github/ISSUE_TEMPLATE/bug_report.yml` package version placeholder (`"1.1.0"`).
+- Updated cross-document links to `docs/DEPLOYMENT.md#8-authorized-live-cloud-staging-verification-checklist` after inserting `§7` Offline Container Kit.
+
 ## [1.0.0] - 2026-12-19
 
 ### Added

@@ -46,6 +46,29 @@ export type BoundaryContext = 'external_egress' | 'internal_onprem';
 export type PrivacyScrubMode = 'IDE_WORKSPACE_MODE' | 'STRICT_PDPL_EXPORT_MODE';
 export type WireAliasFormat = 'canonical' | 'short_unchecksummed' | 'short_checksummed';
 
+export const NDMO_DATA_CLASSIFICATIONS = ['public', 'restricted', 'confidential', 'top_secret'] as const;
+export type NdmoDataClassification = (typeof NDMO_DATA_CLASSIFICATIONS)[number];
+
+export const NDMO_CLASSIFICATION_RANKS: Readonly<Record<NdmoDataClassification, number>> = Object.freeze(
+  Object.assign(Object.create(null) as Record<NdmoDataClassification, number>, {
+    public: 0,
+    restricted: 1,
+    confidential: 2,
+    top_secret: 3,
+  }),
+);
+
+export interface NdmoGovernanceHook {
+  readonly classification?: NdmoDataClassification | undefined;
+  readonly retentionDays?: number | undefined;
+}
+
+export interface NdmoClassificationPolicy {
+  readonly maxExternalClassification: NdmoDataClassification;
+  readonly allowExternalForUnlabeled: boolean;
+  readonly defaultRetentionDays?: number | undefined;
+}
+
 export interface PrivacyScrubOptions {
   readonly mode?: PrivacyScrubMode | undefined;
   readonly preserveCorporateZatcaVat?: boolean | undefined;
@@ -195,12 +218,27 @@ export interface AirlockTelemetryEventInput {
   readonly eventData?: string | undefined;
   readonly unmapped?: Readonly<Record<string, string>> | undefined;
   readonly reversibilityReceipt?: AirlockReversibilityReceiptInput | undefined;
+  readonly ndmoClassification?: NdmoDataClassification | undefined;
+  readonly retentionDays?: number | undefined;
 }
 
 export type EgressOcsfEventInput = AirlockTelemetryEventInput;
 
 export const AirlockProfileIdSchema = z.enum(['saudi-sme', 'gcc-enterprise', 'strict-airgap']);
 export const AirlockDoorKindSchema = z.enum(['door1_egress', 'door2_mcp', 'door2_openapi', 'policy_gate']);
+export const NdmoDataClassificationSchema = z.enum(NDMO_DATA_CLASSIFICATIONS);
+export const NdmoRetentionDaysSchema = z.number().int().min(0).max(36500);
+
+export const NdmoGovernanceHookSchema = z.object({
+  classification: NdmoDataClassificationSchema.optional(),
+  retentionDays: NdmoRetentionDaysSchema.optional(),
+});
+
+export const NdmoClassificationPolicySchema = z.object({
+  maxExternalClassification: NdmoDataClassificationSchema,
+  allowExternalForUnlabeled: z.boolean(),
+  defaultRetentionDays: NdmoRetentionDaysSchema.optional(),
+});
 
 export const BudgetCapsSchema = z.object({
   maxSessionTokens: z.number().int().positive().optional(),
@@ -219,6 +257,9 @@ export const AirlockConfigSchema = z.object({
   wireAliasFormat: z.enum(['canonical', 'short_unchecksummed', 'short_checksummed']).default('short_checksummed'),
   stateDir: z.string().min(1).optional(),
   budgetCaps: BudgetCapsSchema.optional(),
+  ndmoClassification: NdmoDataClassificationSchema.optional(),
+  retentionDays: NdmoRetentionDaysSchema.optional(),
+  ndmoPolicy: NdmoClassificationPolicySchema.optional(),
 });
 
 export type AirlockConfig = z.infer<typeof AirlockConfigSchema>;

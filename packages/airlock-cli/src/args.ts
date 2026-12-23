@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AirlockProfileId, Role } from '@j-tech-sa/airlock/schema';
+import {
+  NDMO_DATA_CLASSIFICATIONS,
+  type AirlockProfileId,
+  type NdmoDataClassification,
+  type Role,
+} from '@j-tech-sa/airlock/schema';
 import {
   CLI_VERSION,
   formatCliHelp,
@@ -22,6 +27,7 @@ export {
 
 const VALID_PROFILES = new Set<AirlockProfileId>(['saudi-sme', 'gcc-enterprise', 'strict-airgap']);
 const VALID_ROLES = new Set<Role>(['admin', 'team', 'user', 'auditor']);
+const VALID_NDMO_TIERS = new Set<NdmoDataClassification>(NDMO_DATA_CLASSIFICATIONS);
 
 function makeErr(code: string, message: string, json: boolean, exitCode: 1 | 2 = 2): ParsedErrorCommand {
   return { kind: 'error', exitCode, code, message, json };
@@ -49,6 +55,19 @@ function parsePort(raw: string | undefined, fallback: number): number | null {
   if (raw === undefined) return fallback;
   const num = Number(raw);
   if (!Number.isInteger(num) || num < 0 || num > 65535) return null;
+  return num;
+}
+
+function parseNdmoTier(raw: string | undefined): NdmoDataClassification | null {
+  if (raw === undefined) return null;
+  const normalized = raw.trim().toLowerCase();
+  return VALID_NDMO_TIERS.has(normalized as NdmoDataClassification) ? (normalized as NdmoDataClassification) : null;
+}
+
+function parseRetentionDays(raw: string | undefined): number | null {
+  if (raw === undefined || !/^\d+$/.test(raw.trim())) return null;
+  const num = Number(raw.trim());
+  if (!Number.isInteger(num) || num < 0 || num > 36500) return null;
   return num;
 }
 
@@ -222,6 +241,8 @@ function parseSimpleSubcommand(cmd: string, argv: readonly string[]): ParsedCliC
   let profileId: AirlockProfileId = 'saudi-sme';
   let reportId: string | undefined;
   let windowUtc: string | undefined;
+  let ndmoClassification: NdmoDataClassification | undefined;
+  let retentionDays: number | undefined;
   let dialect = 'all';
   let inputPath: string | undefined;
   let memoryLimit: string | undefined;
@@ -247,6 +268,16 @@ function parseSimpleSubcommand(cmd: string, argv: readonly string[]): ParsedCliC
       const r = readFlagValue(argv, i, '--report-id'); i = r.nextIndex; reportId = r.value;
     } else if (cmd === 'report' && (arg === '--window' || arg.startsWith('--window='))) {
       const r = readFlagValue(argv, i, '--window'); i = r.nextIndex; windowUtc = r.value;
+    } else if (cmd === 'report' && (arg === '--ndmo-classification' || arg.startsWith('--ndmo-classification='))) {
+      const r = readFlagValue(argv, i, '--ndmo-classification'); i = r.nextIndex;
+      const tier = parseNdmoTier(r.value);
+      if (!tier) return makeErr('ERR_INVALID_NDMO_CLASSIFICATION', `Invalid --ndmo-classification "${r.value ?? ''}". Expected: ${NDMO_DATA_CLASSIFICATIONS.join(', ')}`, json);
+      ndmoClassification = tier;
+    } else if (cmd === 'report' && (arg === '--retention-days' || arg.startsWith('--retention-days='))) {
+      const r = readFlagValue(argv, i, '--retention-days'); i = r.nextIndex;
+      const days = parseRetentionDays(r.value);
+      if (days === null) return makeErr('ERR_INVALID_NDMO_RETENTION_DAYS', `Invalid --retention-days "${r.value ?? ''}". Expected integer 0..36500`, json);
+      retentionDays = days;
     } else if (cmd === 'export-siem' && (arg === '--dialect' || arg.startsWith('--dialect='))) {
       const r = readFlagValue(argv, i, '--dialect'); i = r.nextIndex; dialect = r.value ?? 'all';
     } else if (cmd === 'replay' && (arg === '--input' || arg.startsWith('--input='))) {
@@ -272,6 +303,8 @@ function parseSimpleSubcommand(cmd: string, argv: readonly string[]): ParsedCliC
       ...(outputDir !== undefined ? { outputDir } : {}),
       ...(reportId !== undefined ? { reportId } : {}),
       ...(windowUtc !== undefined ? { windowUtc } : {}),
+      ...(ndmoClassification !== undefined ? { ndmoClassification } : {}),
+      ...(retentionDays !== undefined ? { retentionDays } : {}),
     };
   }
   if (cmd === 'audit-verify') {

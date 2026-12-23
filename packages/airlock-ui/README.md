@@ -17,7 +17,7 @@
   <a href="../../LICENSE"><img alt="License: Apache-2.0" src="../../brand/assets/badge-license.svg" height="20"></a>
   <a href="../../package.json"><img alt="Node.js >= 22.18" src="../../brand/assets/badge-node.svg" height="20"></a>
   <a href="../../tsconfig.base.json"><img alt="TypeScript Strict ESM" src="../../brand/assets/badge-typescript.svg" height="20"></a>
-  <a href="package.json"><img alt="Packages: 3 v1.0.0" src="../../brand/assets/badge-packages.svg" height="20"></a>
+  <a href="package.json"><img alt="Packages: 3 v1.1.0" src="../../brand/assets/badge-packages.svg" height="20"></a>
   <a href="../../SECURITY.md"><img alt="WAN Egress: 0.0 B" src="../../brand/assets/badge-wan.svg" height="20"></a>
 </p>
 
@@ -25,7 +25,7 @@
 
 ## Install
 
-Requires **Node.js `>= 22.18.0`** and **`pnpm >= 10.0.0`**:
+Requires **Node.js `>= 22.18.0`** and **`pnpm >= 10.0.0`** (`@j-tech-sa/airlock >=1.1.0 <2.0.0`, `@j-tech-sa/taac* >=0.7.0 <1.0.0`, `hono 4.13.28`, `openApiVersion: '1.1.0'`):
 
 ```bash
 pnpm add --ignore-scripts \
@@ -36,7 +36,7 @@ pnpm add --ignore-scripts \
   @j-tech-sa/taac-ui
 ```
 
-For one-command launch without manual peer wiring, run `pnpm dlx @j-tech-sa/airlock-cli ui --host 127.0.0.1 --port 4480`.
+For one-command launch without manual peer wiring, run `pnpm dlx @j-tech-sa/airlock-cli ui --host 127.0.0.1 --port 4480` (or use the opt-in `ui` profile in [`docker-compose.airgap.yml`](../../docker-compose.airgap.yml); see [Deployment §7](../../docs/DEPLOYMENT.md#7-offline-container-kit-and-air-gap-sha256-transfer)).
 
 ## Key Features
 

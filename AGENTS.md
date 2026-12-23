@@ -1,7 +1,7 @@
 # AGENTS.md — Engineering Standards & AI Agent Guide for `J-Airlock`
 
 > **Maintainer:** `J-Tech` Systems Architecture Board (Saudi Arabia)  
-> **Project:** **`J-Airlock`** (*Sovereign Apache-2.0 Bidirectional AI Operations Airlock — Door 1 Egress, Door 2 MCP & OpenAPI Proxy, `ocsf-agent-v1`, `28` Sigma Rules, Pure-TS `ML-DSA-65`, and Bilingual Loopback Console*)  
+> **Project:** **`J-Airlock`** (`v1.1.0` — *Sovereign Apache-2.0 Bidirectional AI Operations Airlock — Door 1 Egress, Door 2 MCP & OpenAPI Proxy, `ocsf-agent-v1`, `28` Sigma Rules, Pure-TS `ML-DSA-65`, and Bilingual Loopback Console*)  
 > **Primary Documentation:** [`README.md`](./README.md) · [`README.ar.md`](./README.ar.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md) · [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) · [`SECURITY.md`](./SECURITY.md) · [`TRADEMARKS.md`](./TRADEMARKS.md) · [`CHANGELOG.md`](./CHANGELOG.md)
 
 Every external developer and AI coding agent working in this repository MUST read [`README.md`](./README.md), [`CONTRIBUTING.md`](./CONTRIBUTING.md), [`SECURITY.md`](./SECURITY.md), and [`TRADEMARKS.md`](./TRADEMARKS.md) before proposing changes or writing code, and MUST follow the architecture map, commands, and engineering invariants below.
@@ -28,17 +28,18 @@ This monorepo ships three strictly acyclic `Apache-2.0` ESM packages (`"sideEffe
 | [`docs/`](./docs/) | Technical guides | `ARCHITECTURE.md`, `DEPLOYMENT.md`, `BENCHMARKS.md`, and `TROUBLESHOOTING.md`. |
 | [`brand/assets/`](./brand/assets/) | Local brand assets | `4` canonical PNG logos and `5` offline SVG badges (`0` external URLs). |
 | [`scripts/`](./scripts/) | Build & gate tooling | `lint-file-sizes.mjs`, `lint-architecture.mjs`, `audit-spdx.mjs`, `verify-dts-contract.mjs`, `verify-oss-gates.mjs`, `pack-release-lib.mjs`, `pack-release.mjs`, and `wan-egress-guard.mjs`. |
+| [`Dockerfile`](./Dockerfile) | Container kit | Digest-pinned multi-stage air-gap container (`10001:10001`, `--read-only`, `--cap-drop=ALL`, `network_mode: "none"` default, opt-in `ui` profile in `docker-compose.airgap.yml`). |
 
 ### Core Subpath Layer Ranks (`packages/airlock/src/`)
 
 | Subpath | Rank | Contents |
 | :--- | :---: | :--- |
-| `./schema` | `0` | Config Zod schemas (`jitless`), `24`-key `AIRLOCK_ERROR_CODES`, `ocsf-agent-v1` (`99` cols, `294` aliases), canonical `PdplUnmaskedPiiError` re-export |
-| `./policy` | `1` | Non-PRC tables/guard, pinned-DNS SSRF + transport, ZATCA/env scrubber, budget ledger, loop breaker, GCC profiles (`saudi-sme`, `gcc-enterprise`, `strict-airgap`), `AirlockRiskGateHost` |
-| `./recorder` | `1` | `28` Sigma rules (`Packs A..D`), `6`-dialect exporter, SQLite/DuckDB replay, `benign-id-guard.ts`, `7`-surface zero-PII sweep, `.jflight`, pure-TS FIPS 204 `ML-DSA-65` |
+| `./schema` | `0` | Config Zod schemas (`jitless`), `25`-key `AIRLOCK_ERROR_CODES` (incl. `ERR_NDMO_CLASSIFICATION_DENIED`), `ocsf-agent-v1` (`99` cols, `298` aliases), NDMO schemas, canonical `PdplUnmaskedPiiError` re-export |
+| `./policy` | `1` | Non-PRC tables/guard, pinned-DNS SSRF + transport, `ndmo-classification.ts`, ZATCA/env scrubber, budget ledger, loop breaker, GCC profiles (`saudi-sme`, `gcc-enterprise`, `strict-airgap`), `AirlockRiskGateHost` |
+| `./recorder` | `1` | `28` Sigma rules (`Packs A..D`), `6`-dialect exporter (`J-Sigma v1.1.0` provenance), SQLite/DuckDB replay, `benign-id-guard.ts`, `7`-surface zero-PII sweep, `.jflight` (optional `ndmoGovernance`), pure-TS FIPS 204 `ML-DSA-65` |
 | `./egress` | `2` | Door 1 airlock (default `OFF`), `AirlockToggleStore`, `PiiSessionVault` Modes `1`/`2`, Arm C Crockford aliases, `8` runtime adapters, local-first router, RAM wipe |
 | `./openapi` | `2` | Door 2 `Tier B` `wrap-openapi`, REST proxy, schema builder, `AirlockTransactionHost`, `SqliteWalUndoLedger`, LIFO rewind and `--resume` |
-| `./report` | `2` | Bilingual static Proof Pack generator (`proof-pack.{en,ar}.html`, `summary.{md,json}`), Strict CSP asset stager, `audit-verify`, `runOneBitTamperSelfTest()` |
+| `./report` | `2` | Bilingual static Proof Pack generator (`ndmo-proof-pack.ts`, `proof-pack.{en,ar}.html`, `summary.{md,json}`), Strict CSP asset stager, `audit-verify` (`ERR_INVALID_NDMO_METADATA`), `runOneBitTamperSelfTest()` |
 | `./proxy` | `3` | Door 2 `Tier A` `stdio`/Streamable HTTP MCP proxy, opt-in `compensate()` registry (`reversible: false` default), elicitation guard, `Tier B` HTTP host |
 | `./cli` | `4` | Programmatic `runAirlockDemo()`, `runAirlockDoctor()`, MCP snippet builders, and shared re-exports (no argv side effects) |
 | `.` | `5` | Unified `export *` barrel aggregating the `7` library subpaths (excludes `./cli` runtime side effects) |
@@ -61,7 +62,7 @@ pnpm run build
 # 3. Typecheck build + test projects
 pnpm run typecheck
 
-# 4. Run offline and 127.0.0.1 loopback test suites (0.0 B WAN)
+# 4. Run offline and 127.0.0.1 loopback test suites (0.0 B WAN; v1.1.0: 106/106, 19 suites / 25 .test.ts)
 pnpm run test
 
 # 5. Enforce LOC, DAG, SPDX, frozen .d.ts snapshot, and OSS repository gates
@@ -76,7 +77,7 @@ pnpm run pack:release -- --skip-build
 rm -rf .tarballs
 ```
 
-> Note: `pnpm run lint:sizes` enforces `warnings=0 errors=0`, and `hono` stays pinned on `4.x` (`pnpm-workspace.yaml` + `.github/dependabot.yml` `semver-major` ignore) to match `@j-tech-sa/taac-http@0.6.0` and `@modelcontextprotocol/sdk@1.32.2`.
+> Note: `pnpm run lint:sizes` enforces `warnings=0 errors=0`, and `hono` stays pinned on `4.x` (`pnpm-workspace.yaml` + `.github/dependabot.yml` `semver-major` ignore) to match `@j-tech-sa/taac-http@0.7.0` and `@modelcontextprotocol/sdk@1.32.3`.
 
 Run the three offline blueprints under `scripts/wan-egress-guard.mjs`:
 
@@ -100,7 +101,7 @@ node packages/airlock-cli/dist/cli-bin.js doctor --json
 ## 3. Standing Engineering Invariants
 
 1. **Zero-WAN Default & Lazy Built-Ins:**
-   - Door 1 starts with `masterEnabled = false` (`0.0 B` WAN egress). Policy denials (`403`) execute strictly before readiness rejections (`503 ERR_AIRLOCK_EGRESS_DISABLED`).
+   - Door 1 starts with `masterEnabled = false` (`0.0 B` WAN egress). Policy denials (`403`, including `ERR_NDMO_CLASSIFICATION_DENIED`) execute strictly before readiness rejections (`503 ERR_AIRLOCK_EGRESS_DISABLED`).
    - Load `node:sqlite` lazily via `process.getBuiltinModule('node:sqlite')` (never top-level static imports) so non-SQLite commands emit `0` `ExperimentalWarning: SQLite` lines on `stderr`.
    - Load `@duckdb/node-api` lazily via `@j-tech-sa/sigma/duckdb`; omitting optional dependencies (`--no-optional` / `--omit=optional`) must leave every command except `replay` operational, with `replay` failing closed via `ERR_SIGMA_DUCKDB_UNAVAILABLE`.
 2. **Saudi PDPL Article 29 Synthetic Fixtures:**
@@ -126,5 +127,5 @@ node packages/airlock-cli/dist/cli-bin.js doctor --json
    - Per [`TRADEMARKS.md`](./TRADEMARKS.md) and [`NOTICE`](./NOTICE), always write **`J-Tech`**, **`J-Airlock`**, **`J-TaaC`**, **`J-Decision`**, **`J-Sigma`**, **`J-Agent`**, **`J-Star`**, and **`J-Cyber`** in **English Latin letters** across code, manifests, docs, UIs, receipts, and logs.
 8. **Clean Packaging & Zero-Leak Repository:**
    - Keep packed `.tgz` archives free of `.map`, `src/`, `tests/`, `AGENTS.md`, `README.*.md`, `workspace:*`, machine-local paths, and secrets.
-   - Never commit `.tarballs/` or `*.tgz` files. Update `packages/airlock/api-snapshot.json` only on intentional public API changes verified with `pnpm run verify:dts`.
+   - Never commit `.tarballs/` or `*.tgz` files. Update `packages/airlock/api-snapshot.json` (`491` frozen / `485` unique, `558` root exports) only on intentional public API changes verified with `pnpm run verify:dts`.
    - Do not modify upstream dependency pins without running `pnpm run audit:spdx` to verify single-instance SDK resolution across `node_modules/.pnpm`.

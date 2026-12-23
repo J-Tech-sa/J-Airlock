@@ -90,7 +90,7 @@ test('assertNoLogsourceCategoryCollisions passes on all 28 rules and fails close
   );
 });
 
-test('all 28 rules contain zero unmasked PDPL PII and OCSF_AGENT_SCHEMA_PROFILE matches 99 cols / 294 aliases', () => {
+test('all 28 rules contain zero unmasked PDPL PII and OCSF_AGENT_SCHEMA_PROFILE matches 99 cols / 298 aliases', () => {
   for (const rule of ALL_AIRLOCK_SIGMA_RULES) {
     const piiMatches = detectUnmaskedPii(rule.yaml, { includeCorporateTin: true });
     assert.equal(piiMatches.length, 0, `Rule ${rule.name} unexpectedly matched PII`);
@@ -99,7 +99,7 @@ test('all 28 rules contain zero unmasked PDPL PII and OCSF_AGENT_SCHEMA_PROFILE 
   assert.equal(OCSF_AGENT_SCHEMA_PROFILE.id, 'ocsf-agent-v1');
   assert.equal(OCSF_AGENT_SCHEMA_PROFILE.columns.length, 99);
   assert.ok(OCSF_AGENT_SCHEMA_PROFILE.unmappedFieldAliases instanceof Map);
-  assert.equal(OCSF_AGENT_SCHEMA_PROFILE.unmappedFieldAliases.size, 294);
+  assert.equal(OCSF_AGENT_SCHEMA_PROFILE.unmappedFieldAliases.size, 298);
   assert.equal(OCSF_AGENT_SCHEMA_PROFILE.allowArbitraryUnmappedKeys, false);
 });
 

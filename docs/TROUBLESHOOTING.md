@@ -1,15 +1,15 @@
 # J-Airlock Troubleshooting Guide
 
-> **Document:** Error Code Reference and Operational Diagnostics (`v1.0.0`)
+> **Document:** Error Code Reference and Operational Diagnostics (`v1.1.0`)
 > **Authority:** J-Tech (Riyadh, Kingdom of Saudi Arabia) · **License:** [Apache-2.0](../LICENSE)
-> **Scope:** All `24` canonical `AIRLOCK_ERROR_CODES` plus CLI, UI, policy, and verifier diagnostics
+> **Scope:** All `25` canonical `AIRLOCK_ERROR_CODES` plus CLI, UI, policy, and verifier diagnostics
 > **Companions:** [Architecture](./ARCHITECTURE.md) · [Deployment](./DEPLOYMENT.md) · [Benchmarks](./BENCHMARKS.md)
 
 ---
 
 ## Contents
 
-- [1. Canonical Error Codes Reference (24 Codes)](#1-canonical-error-codes-reference-24-codes)
+- [1. Canonical Error Codes Reference (25 Codes)](#1-canonical-error-codes-reference-25-codes)
 - [2. Operational CLI, UI, Policy and Crypto Error Codes](#2-operational-cli-ui-policy-and-crypto-error-codes)
 - [3. Partial Rewind Recovery After Failed Undo](#3-partial-rewind-recovery-after-failed-undo)
 - [4. Node 22 SQLite, Optional DuckDB and Pure-TS ML-DSA-65](#4-node-22-sqlite-optional-duckdb-and-pure-ts-ml-dsa-65)
@@ -19,7 +19,7 @@
 
 ---
 
-## 1. Canonical Error Codes Reference (24 Codes)
+## 1. Canonical Error Codes Reference (25 Codes)
 
 Source of truth: `packages/airlock/src/schema/errors.ts`. Every `AirlockError` subclass reports `wanEgressBytes: 0` inside `details` on fail-closed rejection:
 
@@ -49,6 +49,7 @@ Source of truth: `packages/airlock/src/schema/errors.ts`. Every `AirlockError` s
 | 22 | `RBAC_DENIED` | `ERR_RBAC_DENIED` | `403` | Caller role rank insufficient for SAR spend step-up or unknown `callerRole` supplied | Pass a valid role (`admin: 40`, `team: 30`, `user: 20`, `auditor: 15`) with sufficient rank for the operation |
 | 23 | `ABORTED` | `ERR_ABORTED` | `499` | Caller triggered `AbortSignal` before completion | Expected cancellation behavior; retry with a new idempotency key if still needed |
 | 24 | `UNDO_RESUME_CONFLICT` | `ERR_UNDO_RESUME_CONFLICT` | `409` | Conflicting `--resume` cursor or concurrent resume attempted on the same `UNDO_FAILED` transaction | Ensure only one operator runs `rewind --resume` per transaction ID and re-check ledger status |
+| 25 | `NDMO_CLASSIFICATION_DENIED` | `ERR_NDMO_CLASSIFICATION_DENIED` | `403` | Request `ndmoClassification` exceeded `maxExternalClassification` (or was unlabeled with `allowExternalForUnlabeled: false`) on external egress | Evaluated before `503`; keep classified data on local/on-prem runtimes (`boundaryContext: 'internal_onprem'`) or adjust `ndmoPolicy` explicitly when authorized |
 
 ---
 
@@ -74,7 +75,8 @@ Additional typed error codes emitted outside `packages/airlock/src/schema/errors
 | `ERR_PAYLOAD_TOO_LARGE`, `ERR_UNSUPPORTED_MEDIA_TYPE` | `tier-b-host.ts` | `413` / `415` | `Tier B` HTTP body exceeded limit or `Content-Type` was not `application/json` |
 | `ERR_LOCAL_TRUNK_UNAVAILABLE` | `router-helpers.ts` | Internal | Local inference endpoint unreachable; escalates only if `allowCloudEscalation: true` |
 | `ERR_RIYADH_CLOCK_NON_FINITE`, `ERR_RIYADH_CLOCK_FORMAT`, `ERR_RIYADH_HOURS_CONFIG` | `riyadh-hours-rule.ts` | Throw | Invalid `nowMs()` epoch or invalid `startHour`/`endHour` window (start must precede end) |
-| `ERR_SIGMA_DISALLOWED_FIELD`, `ERR_SIGMA_UNMAPPED_FIELD` | `telemetry-sink.ts` | Throw | Event included a key outside the `99` columns and `294` aliases of `ocsf-agent-v1` |
+| `ERR_INVALID_NDMO_CLASSIFICATION`, `ERR_INVALID_NDMO_RETENTION_DAYS` | `ndmo-classification.ts`, `airlock-cli` (`report`) | Throw / Exit `2` | Invalid NDMO tier (valid: `public`, `restricted`, `confidential`, `top_secret`) or invalid retention days (must be integer `0..36500`) |
+| `ERR_SIGMA_DISALLOWED_FIELD`, `ERR_SIGMA_UNMAPPED_FIELD` | `telemetry-sink.ts` | Throw | Event included a key outside the `99` columns and `298` aliases of `ocsf-agent-v1` |
 | `ERR_FLIGHT_RECORDER_*` (`DESTROYED`, `ED_PUBKEY`, `PATH`, `SALT`) | `flight-recorder.ts` | Throw | Invalid recorder path/key/salt or call after `recorder.destroy()` |
 | `ERR_MLDSA65_*` (`INVALID_MESSAGE`, `INVALID_CONTEXT`, `CONTEXT_TOO_LONG`, `INVALID_PK_LENGTH`, `INVALID_SIGNATURE_LENGTH`, `CONFLICTING_PROVIDER`, `CUSTOM_SIGNER_REQUIRED`, `CONFLICTING_KEY_SOURCE`, `KEYPAIR_MISMATCH`, `REJ_NTT_EXHAUSTED`, `REJ_BOUNDED_EXHAUSTED`, `SAMPLE_IN_BALL_EXHAUSTED`) | `ml-dsa-65-*.ts` | Throw | Pure-TS FIPS 204 input validation error (`pk` `1,952 B`, `sig` `3,309 B`, context `<= 255 B`) |
 
@@ -112,7 +114,7 @@ See [Travel & Expense GCC](../examples/travel-expense-gcc/README.md) for a runna
 
 ## 5. pnpm Isolation, Peer Overrides and Missing packageManager
 
-- **`nodeLinker: isolated` & Single-Instance Peers:** Workspace `pnpm-workspace.yaml` enables `nodeLinker: isolated`, `autoInstallPeers: false`, `strictPeerDependencies: true`, and `blockExoticSubdeps: true`, plus exact overrides for `hono` (`4.13.27`), `zod` (`4.6.7`), `yaml` (`2.9.1`), `@modelcontextprotocol/sdk` (`1.32.2`), and `@duckdb/node-api` (`2.0.1-r.1`). `hono` remains pinned on `4.x` (`pnpm-workspace.yaml` + `.github/dependabot.yml` `semver-major` ignore) to match `@j-tech-sa/taac-http@0.6.0` and `@modelcontextprotocol/sdk@1.32.2`. If `tsc` reports incompatible `Server`, `TaacError`, or `ZodType` types, check `pnpm list --depth=Infinity` to confirm exactly one installed version per SDK.
+- **`nodeLinker: isolated` & Single-Instance Peers:** Workspace `pnpm-workspace.yaml` enables `nodeLinker: isolated`, `autoInstallPeers: false`, `strictPeerDependencies: true`, and `blockExoticSubdeps: true`, plus exact overrides for `hono` (`4.13.28`), `zod` (`4.6.7`), `yaml` (`2.9.1`), `@modelcontextprotocol/sdk` (`1.32.3`), and `@duckdb/node-api` (`2.0.1-r.1`), and `minimumReleaseAgeExclude` for the `5` newly published `@j-tech-sa/*` packages (`taac{,-http,-mcp,-ui}@0.7.0`, `sigma@1.1.0`). `hono` remains pinned on `4.x` (`pnpm-workspace.yaml` + `.github/dependabot.yml` `semver-major` ignore) to match `@j-tech-sa/taac-http@0.7.0` and `@modelcontextprotocol/sdk@1.32.3`. If `tsc` reports incompatible `Server`, `TaacError`, or `ZodType` types, check `pnpm list --depth=Infinity` to confirm exactly one installed version per SDK.
 - **`ignore-scripts=true`:** `.npmrc` blocks lifecycle install scripts globally for supply-chain safety. Do not remove this flag unless explicitly auditing a native addon rebuild.
 - **Why Root `package.json` Omits `"packageManager"`:** Omitting `"packageManager"` avoids version-mismatch crashes with `pnpm/action-setup` in CI while enforcing `"engines": { "pnpm": ">=10.0.0" }`.
 - **Offline Local Tarball Overrides:** During local air-gapped development, `pnpm-workspace.yaml` `overrides:` can point to local `.tgz` files with `pnpm install --frozen-lockfile --ignore-scripts --offline`. Never publish a package tarball containing `workspace:*` or local filesystem override paths.
@@ -139,7 +141,7 @@ j-airlock audit-verify ./audit-pack --json
 | Exit Code | Status | Conditions & Verifier Codes (`audit-verify.ts`) |
 | :---: | :---: | :--- |
 | **`0`** | `PASS` | All signatures (`ed25519+ml-dsa-65`), SHA-256 chain anchors, gate receipts, summary digests, zero private keys in `.jflight/`, **PDPL Article 29** hygiene, and `0.0 B` raw PII verified |
-| **`1`** | `FAIL` | Tamper, downgrade, PII, or secret detected: `ERR_PRIVATE_KEY_STORED`, `ERR_PRIVATE_KEY_CONTENT`, `ERR_SIGALG_DOWNGRADE`, `ERR_SCHEMA_VERSION`, `ERR_JSONL_PARSE`, `ERR_EMPTY_AUDIT_LOG`, `ERR_GATE_RECEIPTS_SCHEMA`, `ERR_VERDICT_SHA256_MISMATCH`, `ERR_GATE_RECEIPT_SHA256_MISMATCH`, `ERR_RECEIPT_BINDING_MISMATCH`, `ERR_PDPL_UNMASKED_PII`, `ERR_BANNED_STATUTE_REF`, `ERR_INVALID_ED25519_KEY`, `ERR_INVALID_MLDSA65_PK`, `ERR_INVALID_ANCHOR_MANIFEST`, `ERR_INVALID_GATE_RECEIPTS`, `ERR_SUMMARY_DIGEST_MISMATCH`, `ERR_INVALID_SUMMARY_JSON` |
+| **`1`** | `FAIL` | Tamper, downgrade, PII, or secret detected: `ERR_PRIVATE_KEY_STORED`, `ERR_PRIVATE_KEY_CONTENT`, `ERR_SIGALG_DOWNGRADE`, `ERR_SCHEMA_VERSION`, `ERR_JSONL_PARSE`, `ERR_EMPTY_AUDIT_LOG`, `ERR_GATE_RECEIPTS_SCHEMA`, `ERR_VERDICT_SHA256_MISMATCH`, `ERR_GATE_RECEIPT_SHA256_MISMATCH`, `ERR_RECEIPT_BINDING_MISMATCH`, `ERR_PDPL_UNMASKED_PII`, `ERR_BANNED_STATUTE_REF`, `ERR_INVALID_ED25519_KEY`, `ERR_INVALID_MLDSA65_PK`, `ERR_INVALID_ANCHOR_MANIFEST`, `ERR_INVALID_GATE_RECEIPTS`, `ERR_SUMMARY_DIGEST_MISMATCH`, `ERR_INVALID_SUMMARY_JSON`, `ERR_INVALID_NDMO_METADATA` |
 | **`2`** | `USAGE` | Invalid path or missing pack/files: `ERR_USAGE`, `ERR_NOT_DIRECTORY`, `ERR_MISSING_PACK_DIR`, `ERR_MISSING_FILE` |
 
 To verify tamper detection programmatically, call `runOneBitTamperSelfTest()` from `@j-tech-sa/airlock/report`, which tests `6` adversarial vectors (`one_bit_audit_jsonl`, `one_bit_mldsa65_sig`, `one_bit_mldsa65_pk`, `truncated_key_and_sig`, `deleted_first_and_last_envelope`, and `downgrade_ed25519_only`) and asserts all `6/6` reject with exit code `1`. If baseline verification itself fails, it throws `ERR_TAMPER_SELFTEST_BASELINE`.

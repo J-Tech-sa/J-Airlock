@@ -65,7 +65,16 @@ export async function runReportCommand(cmd: ReportCmd): Promise<CliRunResult> {
       profileId: cmd.profileId,
       ...(cmd.reportId !== undefined ? { reportId: cmd.reportId } : {}),
       ...(cmd.windowUtc !== undefined ? { windowUtc: cmd.windowUtc } : {}),
+      ...(cmd.ndmoClassification !== undefined ? { ndmoClassification: cmd.ndmoClassification } : {}),
+      ...(cmd.retentionDays !== undefined ? { retentionDays: cmd.retentionDays } : {}),
     });
+    const ndmoGovernance =
+      cmd.ndmoClassification !== undefined || cmd.retentionDays !== undefined
+        ? {
+            ...(cmd.ndmoClassification !== undefined ? { classification: cmd.ndmoClassification } : {}),
+            ...(cmd.retentionDays !== undefined ? { retentionDays: cmd.retentionDays } : {}),
+          }
+        : undefined;
     const payload = {
       ok: true,
       outputDir: pack.outputDir,
@@ -77,6 +86,7 @@ export async function runReportCommand(cmd: ReportCmd): Promise<CliRunResult> {
       files: pack.files,
       wanEgressBytes: 0,
       pdplCitation: 'PDPL Art. 29',
+      ...(ndmoGovernance !== undefined ? { ndmoGovernance } : {}),
     };
     const stdout = cmd.json
       ? JSON.stringify(payload)

@@ -6,6 +6,8 @@ import {
   AirlockForbiddenError,
   AirlockLoopTrippedError,
   ExternalSsrfDeniedError,
+  NDMO_DATA_CLASSIFICATIONS,
+  NdmoClassificationDeniedError,
   PRCExternalDeniedError,
   PiiHandleCorruptedError,
   ZatcaExternalDeniedError,
@@ -58,6 +60,7 @@ export function isNonBypassFailoverError(err: unknown): boolean {
   if (
     err instanceof PRCExternalDeniedError ||
     err instanceof ZatcaExternalDeniedError ||
+    err instanceof NdmoClassificationDeniedError ||
     err instanceof ExternalSsrfDeniedError ||
     err instanceof AirlockForbiddenError ||
     err instanceof AirlockBudgetExceededError ||
@@ -73,6 +76,7 @@ export function isNonBypassFailoverError(err: unknown): boolean {
   return (
     code === AIRLOCK_ERROR_CODES.PRC_EXTERNAL_DENIED ||
     code === AIRLOCK_ERROR_CODES.ZATCA_VAT_PRESERVE_EXTERNAL_DENIED ||
+    code === AIRLOCK_ERROR_CODES.NDMO_CLASSIFICATION_DENIED ||
     code === AIRLOCK_ERROR_CODES.EXTERNAL_SSRF_DENIED ||
     code === AIRLOCK_ERROR_CODES.EXTERNAL_USERINFO_BLOCKED ||
     code === AIRLOCK_ERROR_CODES.EXTERNAL_REDIRECT_BLOCKED ||
@@ -235,6 +239,20 @@ export function emitEgressTelemetry(
   if (errObj?.prcBlockReason) unmapped['prc_block_reason'] = errObj.prcBlockReason;
   if (errObj?.ssrfBlockReason) unmapped['ssrf_block_reason'] = errObj.ssrfBlockReason;
   if (opts.req.preserveCorporateZatcaVat === true) unmapped['zatca_vat_preserve_requested'] = 'true';
+  if (
+    opts.req.ndmoClassification !== undefined &&
+    (NDMO_DATA_CLASSIFICATIONS as readonly string[]).includes(opts.req.ndmoClassification)
+  ) {
+    unmapped['ndmo_classification'] = opts.req.ndmoClassification;
+  }
+  if (
+    typeof opts.req.retentionDays === 'number' &&
+    Number.isInteger(opts.req.retentionDays) &&
+    opts.req.retentionDays >= 0 &&
+    opts.req.retentionDays <= 36500
+  ) {
+    unmapped['ndmo_retention_days'] = String(opts.req.retentionDays);
+  }
   if (errObj?.tripKind) {
     unmapped['breaker_state'] = 'OPEN';
     unmapped['breaker_trip_kind'] = errObj.tripKind;

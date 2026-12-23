@@ -61,7 +61,7 @@ function makeTargeted28RuleFixture(): readonly OcsfEventRecord[] {
 test('exportAirlockSigmaPack compiles 168/168 across 6 dialects, exposes J-TaaC tool, and fails closed on unmapped fields', async () => {
   assert.equal(ALL_AIRLOCK_SIGMA_RULES.length, 28);
   assert.equal(OCSF_AGENT_SCHEMA_PROFILE.columns.length, 99);
-  assert.equal(OCSF_AGENT_SCHEMA_PROFILE.unmappedFieldAliases.size, 294);
+  assert.equal(OCSF_AGENT_SCHEMA_PROFILE.unmappedFieldAliases.size, 298);
   assert.equal(OCSF_AGENT_SCHEMA_PROFILE.allowArbitraryUnmappedKeys, false);
   assert.doesNotThrow(() => assertNoLogsourceCategoryCollisions(ALL_AIRLOCK_SIGMA_RULES));
 
@@ -86,6 +86,10 @@ test('exportAirlockSigmaPack compiles 168/168 across 6 dialects, exposes J-TaaC 
     assert.equal(summary.regexWarningCount, 0);
     for (const compiled of summary.rules) {
       assert.equal(compiled.valid, true);
+      assert.match(compiled.sourceSha256 ?? '', /^[0-9a-f]{64}$/);
+      assert.ok(typeof compiled.level === 'string' && compiled.level.length > 0);
+      assert.ok(Array.isArray(compiled.tags));
+      assert.equal(compiled.schemaProfileId, 'ocsf-agent-v1');
       if (dialect === 'opensearch_dsl') {
         assert.equal(typeof compiled.query, 'object');
         assert.notEqual(compiled.query, null);

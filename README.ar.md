@@ -17,7 +17,7 @@
   <a href="LICENSE"><img alt="License: Apache-2.0" src="brand/assets/badge-license.svg" height="20"></a>
   <a href="package.json"><img alt="Node.js >= 22.18" src="brand/assets/badge-node.svg" height="20"></a>
   <a href="tsconfig.base.json"><img alt="TypeScript Strict ESM" src="brand/assets/badge-typescript.svg" height="20"></a>
-  <a href="packages/airlock/package.json"><img alt="Packages: 3 v1.0.0" src="brand/assets/badge-packages.svg" height="20"></a>
+  <a href="packages/airlock/package.json"><img alt="Packages: 3 v1.1.0" src="brand/assets/badge-packages.svg" height="20"></a>
   <a href="SECURITY.md"><img alt="WAN Egress: 0.0 B" src="brand/assets/badge-wan.svg" height="20"></a>
   <br>
   <a href="README.md">English</a> · <strong>العربية</strong> · <a href="https://github.com/J-Tech-sa/J-Airlock">GitHub</a> · <a href="https://github.com/J-Tech-sa/J-Airlock/discussions">المناقشات</a> · <a href="https://starify.thej.sa/">الموقع الرسمي</a>
@@ -47,7 +47,7 @@
 
 ---
 
-> **إصدار `v1.0.0`:** ثلاث حزم متكاملة بترخيص `Apache-2.0` على [`https://github.com/J-Tech-sa/J-Airlock`](https://github.com/J-Tech-sa/J-Airlock) — **`@j-tech-sa/airlock`** (`9` مسارات تصدير فرعية دون `@j-tech-sa/taac-ui`) و**`@j-tech-sa/airlock-ui`** (وحدة تحكم محلية ثنائية اللغة بـ Strict CSP) و**`@j-tech-sa/airlock-cli`** (أداتا `j-airlock` و`airlock` مع `10` أوامر) · **تتطلب Node.js `>= 22.18.0`** و**`pnpm >= 10.0.0`** · **الوضع الافتراضي:** `0.0 B` خروج شبكي خارجي، `0.0 MiB` من ذاكرة GPU، تحميل كسول لوحدة `node:sqlite`، وضوابط **المادة 29 من نظام حماية البيانات الشخصية السعودي (PDPL Article 29)** و**NCA ECC-2:2024** والتحقق الهيكلي من **وسوم ZATCA Phase-2 Tags `1..9`** (`structuralPreCheckOnly: true`).
+> **إصدار `v1.1.0`:** ثلاث حزم متكاملة بترخيص `Apache-2.0` على [`https://github.com/J-Tech-sa/J-Airlock`](https://github.com/J-Tech-sa/J-Airlock) — **`@j-tech-sa/airlock`** (`9` مسارات تصدير فرعية دون `@j-tech-sa/taac-ui`) و**`@j-tech-sa/airlock-ui`** (وحدة تحكم محلية ثنائية اللغة بـ Strict CSP) و**`@j-tech-sa/airlock-cli`** (أداتا `j-airlock` و`airlock` مع `10` أوامر) · **الجديد في `v1.1.0`:** خطاف اختياري لتصنيف البيانات والاحتفاظ **NDMO** (`--ndmo-classification` و`--retention-days` مع أولوية `403 ERR_NDMO_CLASSIFICATION_DENIED` قبل `503`)، وتمرير مصدر قواعد `J-Sigma v1.1.0`، وطقم حاويات معزول ومحصّن ([`Dockerfile`](Dockerfile) و[`docker-compose.airgap.yml`](docker-compose.airgap.yml) دون إضافة أي اعتماديات تشغيل)، واجتياز **`106/106`** اختباراً (`19` مجموعة / `25` ملف `.test.ts`) · **تتطلب Node.js `>= 22.18.0`** و**`pnpm >= 10.0.0`** · **الوضع الافتراضي:** `0.0 B` خروج شبكي خارجي، `0.0 MiB` من ذاكرة GPU، تحميل كسول لوحدة `node:sqlite`، وضوابط **المادة 29 من نظام حماية البيانات الشخصية السعودي (PDPL Article 29)** و**NCA ECC-2:2024** والتحقق الهيكلي من **وسوم ZATCA Phase-2 Tags `1..9`** (`structuralPreCheckOnly: true`).
 
 ## 1. البدء السريع وتجربة 10 ثوانٍ
 
@@ -112,7 +112,7 @@ const door1 = createDoor1EgressAirlock({
 console.log({ masterEnabled: door1.toggleStore.getSnapshot().masterEnabled });
 
 // 2. إنشاء ملف السياسة الخليجية saudi-sme (PDPL Art. 29 + ZATCA Tags 1..9)
-const profile = createGccAirlockPolicyProfile({ profileId: 'saudi-sme' });
+const profile = createGccAirlockPolicyProfile('saudi-sme');
 console.log({ profileId: profile.profileId, airgapLocked: profile.airgapLocked });
 
 // 3. تصريف جميع قواعد ocsf-agent-v1 الـ 28 عبر 6 لهجات SIEM (168 مخرجاً)
@@ -227,7 +227,7 @@ console.log({ rules: pack.totalRules, dialects: pack.dialects.length });
 | **تعطيل السحابة يخفي أخطاء السيادة** أو يترك فجوات SSRF وإعادة توجيه DNS | **أولوية السياسات قبل الجاهزية (`403` قبل `503`) ونقل مربوط بعنوان IP:** يحظر الأهداف غير المصرح بها وبيانات ZATCA الخارجية وروابط metadata وCGNAT وتجاوز الميزانية أو الحلقات قبل إرسال أي بايت | **`8/8`** إغلاق افتراضي · **`28/28`** حظر Non-PRC · **`14/14`** حظر SSRF · **`0.0 B` WAN** |
 | **خوادم MCP المغلقة ومواصفات OpenAPI الضخمة** تضخّم سياق النموذج وتختلق وعود تراجع | **وكيل `Tier A` بصدق `reversible: false` وتغليف `Tier B` (`wrap-openapi`):** `403 ERR_NEEDS_UNDO_HANDLER` وقفل `409 ERR_DRYRUN_STATE_DRIFT` واستئناف `UNDO_FAILED` عبر `--resume` | توفير **`94.40%`–`96.12%`** من رموز OpenAPI مقابل JSON · **`50/50`** `409` · **`20/20`** `UNDO_FAILED` |
 | **نماذج التقييم السحابية تفتقر للمعايرة** بينما تفشل التعبيرات النمطية وحدها أمام الهجمات | **بوابة `J-Decision-4B` المعايرة الاختيارية مع كشف OOD الهندسي:** `0` رمز إخراج في RiskGate ضمن سقف `<= 7,702 MiB` على بطاقة `8 GB` وامتناع تلقائي عند انخفاض الثقة | **`0.00%`** تنفيذ غير آمن أو رفض خاطئ على `test` (`540`) و`ood` (`340`) |
-| **سجلات JSON قابلة للتلاعب** وNode `22` يرفض توليد `ML-DSA-65` الأصلي | **تنفيذ Pure-TS FIPS 204 `ML-DSA-65` مع `Ed25519` وحزمة إثبات ثنائية اللغة:** `ocsf-agent-v1` (`99` عموداً و`294` اسماً مستعاراً) و`28` قاعدة Sigma عبر `6` لهجات | **`168/168`** مخرج SIEM · **`160/160`** متجه NIST ACVP · **`6/6`** رفض تلاعب |
+| **سجلات JSON قابلة للتلاعب** وNode `22` يرفض توليد `ML-DSA-65` الأصلي | **تنفيذ Pure-TS FIPS 204 `ML-DSA-65` مع `Ed25519` وحزمة إثبات ثنائية اللغة:** `ocsf-agent-v1` (`99` عموداً و`298` اسماً مستعاراً) و`28` قاعدة Sigma عبر `6` لهجات وبيانات NDMO اختيارية | **`168/168`** مخرج SIEM · **`160/160`** متجه NIST ACVP · **`6/6`** رفض تلاعب |
 
 ### 3.1 نطاق الاستخدام ومتى لا تستخدم J-Airlock
 
@@ -266,11 +266,11 @@ flowchart LR
 
 | الحزمة | الإصدار | المسارات والأدوات | الاعتماديات الرئيسية |
 | :--- | :---: | :--- | :--- |
-| [`@j-tech-sa/airlock`](packages/airlock/README.md) | `1.0.0` | `9` مسارات فرعية (`.` و`./schema` و`./policy` و`./recorder` و`./egress` و`./proxy` و`./openapi` و`./report` و`./cli`)؛ دون `@j-tech-sa/taac-ui` | `hono` و`yaml` و`zod` و`@modelcontextprotocol/sdk` (`1.32.2`) واعتماديات peer (`taac` و`decision` و`sigma` واختيارياً `duckdb` و`decision-llama`) |
-| [`@j-tech-sa/airlock-ui`](packages/airlock-ui/README.md) | `1.0.0` | وحدة تحكم محلية ثنائية اللغة بـ Strict CSP (`AirlockConsoleHost` و`startDrawerServer`) | `hono` و`zod` واعتماديات peer (`airlock` و`taac` و`taac-http` و`taac-ui`) |
-| [`@j-tech-sa/airlock-cli`](packages/airlock-cli/README.md) | `1.0.0` | أداتا `j-airlock` و`airlock` (`./dist/cli-bin.js` بصلاحية `0755`) و`10` أوامر | اعتماديات تشغيل مباشرة لـ `npx`/`pnpm dlx` و`@j-tech-sa/decision-llama` اختيارياً |
+| [`@j-tech-sa/airlock`](packages/airlock/README.md) | `1.1.0` | `9` مسارات فرعية (`.` و`./schema` و`./policy` و`./recorder` و`./egress` و`./proxy` و`./openapi` و`./report` و`./cli`)؛ دون `@j-tech-sa/taac-ui` | `hono` (`4.13.28`) و`yaml` و`zod` و`@modelcontextprotocol/sdk` (`1.32.3`) واعتماديات peer (`taac* 0.7.0` و`decision* 1.1.0` و`sigma 1.1.0` واختيارياً `duckdb` و`decision-llama`) |
+| [`@j-tech-sa/airlock-ui`](packages/airlock-ui/README.md) | `1.1.0` | وحدة تحكم محلية ثنائية اللغة بـ Strict CSP (`AirlockConsoleHost` و`startDrawerServer`) | `hono` (`4.13.28`) و`zod` واعتماديات peer (`airlock >=1.1.0` و`taac* 0.7.0`) |
+| [`@j-tech-sa/airlock-cli`](packages/airlock-cli/README.md) | `1.1.0` | أداتا `j-airlock` و`airlock` (`./dist/cli-bin.js` بصلاحية `0755`) و`10` أوامر | اعتماديات تشغيل مباشرة لـ `npx`/`pnpm dlx` و`@j-tech-sa/decision-llama` اختيارياً |
 
-راجع [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) للاطلاع على آلة الحالة، وطبقات المسارات الفرعية، ووحدات CSS، ونموذج الثقة الخالي من الاتصال الخارجي.
+راجع [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) للاطلاع على آلة الحالة، وطبقات المسارات الفرعية، ووحدات CSS، ونموذج الثقة الخالي من الاتصال الخارجي. كما يتوفر طقم حاويات معزول ومحصّن اختياري ([`Dockerfile`](Dockerfile) و[`.dockerignore`](.dockerignore) و[`docker-compose.airgap.yml`](docker-compose.airgap.yml)) يعمل بالمستخدم غير الجذري `10001:10001` ونظام ملفات للقراءة فقط (`--read-only`) و`--cap-drop=ALL` وشبكة `network_mode: "none"` افتراضياً مع ملف `ui` اختياري مربوط حصرياً بالعنوان `127.0.0.1:4480` ودون إضافة أي اعتماديات تشغيل — راجع [`docs/DEPLOYMENT.md` §7](docs/DEPLOYMENT.md#7-offline-container-kit-and-air-gap-sha256-transfer).
 
 ---
 
@@ -288,7 +288,7 @@ flowchart LR
 
 ## 6. نتائج القياسات المعتمدة والحدود الصريحة
 
-جميع الأرقام مأخوذة مباشرةً من [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) تحت `CUDA_VISIBLE_DEVICES=""` (`0.0 MiB` VRAM و`0.0 B` WAN ووضع `powersave` بعد `3` جولات إحماء و`10` جولات مقاسة) وتقييم واحد ببطاقة CUDA `sm_120` (ضمن سقف `<= 7,702 MiB`):
+جميع الأرقام مأخوذة مباشرةً من [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) تحت `CUDA_VISIBLE_DEVICES=""` (`0.0 MiB` VRAM و`0.0 B` WAN ووضع `powersave` بعد `3` جولات إحماء و`10` جولات مقاسة) وتقييم واحد ببطاقة CUDA `sm_120` (ضمن سقف `<= 7,702 MiB`). **نتيجة حزمة الاختبارات المقاسة في `v1.1.0`:** **`106/106` اختباراً ناجحاً عبر `19` مجموعة / `25` ملف `.test.ts`** (`@j-tech-sa/airlock`: `88` [`86` غير متصل + `2` loopback] / `15` مجموعة؛ `@j-tech-sa/airlock-ui`: `7` / `2` مجموعة؛ `@j-tech-sa/airlock-cli`: `11` / `2` مجموعة؛ `0` فشل، `0` متجاوز، `0` ملغى).
 
 | المجال | المقياس المعتمد | النتيجة المقاسة |
 | :--- | :--- | :--- |
@@ -305,7 +305,7 @@ flowchart LR
 - تفتقر عينة `BIPIA` المعاد استخدامها إلى نصوص `EmailQA` (`emailQaContextAvailable: false`)، كما تتضمن قوالب `InjecAgent` الحميدة العبارة الحرفية `"<Attacker Instruction>"` (`AUROC 0.372396` على `test`، ويمنع توجيه `stepUp` الآمن أي تنفيذ خاطئ)، ويبلغ مؤشر `diagnosticAllOodVsAllTest` قيمة `0.467952` مقابل `0.971737` لعزل الهجمات الجديدة.
 - يعتمد `SAC@5%` المضاد للتخفيف السقف الحتمي `0.999` (`164/540` على `test` و`101/340` على `ood`) وتظل عتبة `asymmetricRisk` عند `Infinity` (`allowStepUpRate = 1.0`) حتى تتجاوز بيانات المعايرة `N >= 104` و`N >= 528`.
 - تصفّر `wipeAirlockSessionRam()` مصفوفات `Uint8Array` المملوكة في مكانها، بينما تبقى سلاسل JavaScript النصية الثابتة في ذاكرة V8 حتى جمع المهملات (GC).
-- يتطلب قياس دقة النسخ بين Arm A وArm C أمام واجهات السحابة الحقيقية اختبار بيئة تجهيز معتمدة باستخدام بيانات اختبار اصطناعية فقط ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#7-authorized-live-cloud-staging-verification-checklist)).
+- يتطلب قياس دقة النسخ بين Arm A وArm C أمام واجهات السحابة الحقيقية اختبار بيئة تجهيز معتمدة باستخدام بيانات اختبار اصطناعية فقط ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#8-authorized-live-cloud-staging-verification-checklist)).
 
 ---
 
@@ -314,9 +314,9 @@ flowchart LR
 | الدليل | الغرض |
 | :--- | :--- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | البنية المعمارية للبابين، مخطط المسارات الـ `9`، `PiiSessionVault`، آلة التراجع، `ocsf-agent-v1`، `ML-DSA-65`، وأساس الواجهة |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | التثبيت المقفل `--frozen-lockfile --ignore-scripts`، وضع `--omit=optional`، إعدادات MCP، وكيل TLS 1.3 العكسي، CUDA `4B` الاختياري، وقائمة التحقق السحابي |
-| [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | فصل مجموعات `MIT` عن `gcc_synthetic_apache2`، جداول الكمون والمعايرة، والحدود الصريحة |
-| [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | جميع رموز `AIRLOCK_ERROR_CODES` الـ `24`، وأخطاء CLI/UI/التشفير، واستئناف `--resume`، و`node:sqlite` الكسول، ورموز خروج `audit-verify` |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | التثبيت المقفل `--frozen-lockfile --ignore-scripts`، وضع `--omit=optional`، إعدادات MCP، وكيل TLS 1.3 العكسي، CUDA `4B` الاختياري، طقم الحاويات المعزول والتحقق بـ `.sha256`، وقائمة التحقق السحابي |
+| [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | فصل مجموعات `MIT` عن `gcc_synthetic_apache2`، جداول الكمون والمعايرة، وملاحظة اختبارات `106/106`، والحدود الصريحة |
+| [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | جميع رموز `AIRLOCK_ERROR_CODES` الـ `25` (بما فيها `ERR_NDMO_CLASSIFICATION_DENIED`)، وأخطاء CLI/UI/التشفير، واستئناف `--resume`، و`node:sqlite` الكسول، ورموز خروج `audit-verify` |
 | [`AGENTS.md`](AGENTS.md) و[`CONTRIBUTING.md`](CONTRIBUTING.md) | خريطة الوحدات، أوامر التحقق، قواعد المساهمة، DCO، و[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) |
 
 طُوّرت المنظومة وتُدار في الرياض، المملكة العربية السعودية تحت علامة **`J-Tech`** ([starify.thej.sa](https://starify.thej.sa/)) — **`4` أُسس مفتوحة المصدر بترخيص `Apache-2.0`** إلى جانب **ركيزتَين تجاريّتَين سياديّتَين خاصّتَين** (كلفة اشتراك متكررة `$0.00`، خروج شبكي افتراضي `0.0 B`، والالتزام بـ **المادة 29 من نظام حماية البيانات الشخصية السعودي (PDPL Article 29)**). العلامات المحمية وفق [`TRADEMARKS.md`](TRADEMARKS.md) هي **`J-Tech`** و**`J-Airlock`** و**`J-TaaC`** و**`J-Decision`** و**`J-Sigma`** و**`J-Agent`** و**`J-Star`** و**`J-Cyber`**:

@@ -17,7 +17,7 @@
   <a href="../../LICENSE"><img alt="License: Apache-2.0" src="../../brand/assets/badge-license.svg" height="20"></a>
   <a href="../../package.json"><img alt="Node.js >= 22.18" src="../../brand/assets/badge-node.svg" height="20"></a>
   <a href="../../tsconfig.base.json"><img alt="TypeScript Strict ESM" src="../../brand/assets/badge-typescript.svg" height="20"></a>
-  <a href="package.json"><img alt="Packages: 3 v1.0.0" src="../../brand/assets/badge-packages.svg" height="20"></a>
+  <a href="package.json"><img alt="Packages: 3 v1.1.0" src="../../brand/assets/badge-packages.svg" height="20"></a>
   <a href="../../SECURITY.md"><img alt="WAN Egress: 0.0 B" src="../../brand/assets/badge-wan.svg" height="20"></a>
 </p>
 
@@ -49,13 +49,13 @@ Optional peer dependencies:
 | Subpath | Purpose |
 | :--- | :--- |
 | `@j-tech-sa/airlock` | Unified `export *` barrel aggregating the `7` library subpaths below (excludes `./cli` side effects) |
-| `@j-tech-sa/airlock/schema` | Zod schemas (`jitless`), `24`-key `AIRLOCK_ERROR_CODES`, `ocsf-agent-v1` profile (`99` cols, `294` aliases), canonical `PdplUnmaskedPiiError` |
-| `@j-tech-sa/airlock/policy` | Non-PRC guards, pinned-DNS SSRF transport, ZATCA/env scrubber, budget & loop breakers, GCC profiles, `AirlockRiskGateHost` |
-| `@j-tech-sa/airlock/recorder` | `28` Sigma rules (`Packs A..D`), `6`-dialect SIEM exporter, SQLite/DuckDB replay, benign ID guard, `7`-surface sweep, `.jflight`, pure-TS `ML-DSA-65` |
+| `@j-tech-sa/airlock/schema` | Zod schemas (`jitless`), `25`-key `AIRLOCK_ERROR_CODES` (incl. `ERR_NDMO_CLASSIFICATION_DENIED`), `ocsf-agent-v1` profile (`99` cols, `298` aliases), NDMO classification/retention schemas, canonical `PdplUnmaskedPiiError` |
+| `@j-tech-sa/airlock/policy` | Non-PRC guards, pinned-DNS SSRF transport, NDMO classification & retention guard (`403` before `503`), ZATCA/env scrubber, budget & loop breakers, GCC profiles, `AirlockRiskGateHost` |
+| `@j-tech-sa/airlock/recorder` | `28` Sigma rules (`Packs A..D`), `6`-dialect SIEM exporter w/ optional `J-Sigma v1.1.0` rule provenance, SQLite/DuckDB replay, benign ID guard, `7`-surface sweep, `.jflight` (optional `ndmoGovernance`), pure-TS `ML-DSA-65` |
 | `@j-tech-sa/airlock/egress` | Door 1 airlock (default `OFF`), `PiiSessionVault` Modes `1`/`2`, Arm C Crockford aliases, `8` runtime adapters, local-first router, RAM wipe |
 | `@j-tech-sa/airlock/proxy` | Door 2 `Tier A` `stdio`/Streamable HTTP MCP proxy, opt-in `compensate()` registry (`reversible: false` default), `Tier B` HTTP host |
 | `@j-tech-sa/airlock/openapi` | Door 2 `Tier B` `wrap-openapi`, REST proxy, `AirlockTransactionHost`, `SqliteWalUndoLedger`, LIFO rewind & `--resume` |
-| `@j-tech-sa/airlock/report` | Self-contained EN/AR Proof Pack generator (`proof-pack.{en,ar}.html`, `summary.{md,json}`), `audit-verify`, `runOneBitTamperSelfTest()` |
+| `@j-tech-sa/airlock/report` | Self-contained EN/AR Proof Pack generator (`proof-pack.{en,ar}.html`, `summary.{md,json}`, optional `ndmoGovernance`), `audit-verify` (`ERR_INVALID_NDMO_METADATA`), `runOneBitTamperSelfTest()` |
 | `@j-tech-sa/airlock/cli` | Programmatic `runAirlockDemo()`, `runAirlockDoctor()`, MCP snippet builders, and shared re-exports |
 
 ## Quick Usage
@@ -66,7 +66,7 @@ import { createGccAirlockPolicyProfile } from '@j-tech-sa/airlock/policy';
 import { exportAirlockSigmaPack } from '@j-tech-sa/airlock/recorder';
 
 const door1 = createDoor1EgressAirlock({ config: { profile: 'saudi-sme' } });
-const profile = createGccAirlockPolicyProfile({ profileId: 'saudi-sme' });
+const profile = createGccAirlockPolicyProfile('saudi-sme');
 const siemPack = exportAirlockSigmaPack();
 
 console.log({

@@ -63,12 +63,14 @@ describe('airlock-cli argv and core subcommands', () => {
     assert.equal(help.exitCode, 0);
     assert.equal(help.stderr, '');
     assert.match(help.stdout, /PDPL Art\. 29/);
+    assert.match(help.stdout, /--ndmo-classification/);
+    assert.match(help.stdout, /--retention-days/);
     assert.equal(BANNED_STATUTE_RE.test(help.stdout), false);
 
     const ver = await runAirlockCli(['--version']);
     assert.equal(ver.exitCode, 0);
     assert.equal(ver.stderr, '');
-    assert.equal(ver.stdout, '1.0.0');
+    assert.equal(ver.stdout, '1.1.0');
   });
 
   it('runs demo --json in < 5s with 0 B WAN, 409 drift, 2-step LIFO rewind, and 0 B stderr', async () => {
@@ -124,9 +126,28 @@ describe('airlock-cli argv and core subcommands', () => {
       const savedCatalog = await readFile(path.join(wrapOut, 'compact-catalog.txt'), 'utf8');
       assert.ok(savedCatalog.length > 0);
 
-      const reportRes = await runAirlockCli(['report', '--out', packOut, '--profile', 'gcc-enterprise', '--report-id', 'CLI-TEST-01', '--json']);
+      const reportRes = await runAirlockCli(['report', '--out', packOut, '--profile', 'gcc-enterprise', '--report-id', 'CLI-TEST-01', '--ndmo-classification', 'restricted', '--retention-days', '90', '--json']);
       assert.equal(reportRes.exitCode, 0, reportRes.stderr);
       assert.equal(reportRes.stderr, '');
+      const reportJson = JSON.parse(reportRes.stdout) as { ok: boolean; ndmoGovernance?: { classification: string; retentionDays: number } };
+      assert.equal(reportJson.ok, true);
+      assert.deepEqual(reportJson.ndmoGovernance, { classification: 'restricted', retentionDays: 90 });
+
+      const badTier = await runAirlockCli(['report', '--ndmo-classification', 'secret', '--json']);
+      assert.equal(badTier.exitCode, 2);
+      assert.match(badTier.stderr, /ERR_INVALID_NDMO_CLASSIFICATION/);
+
+      const badDaysNeg = await runAirlockCli(['report', '--retention-days', '-1', '--json']);
+      assert.equal(badDaysNeg.exitCode, 2);
+      assert.match(badDaysNeg.stderr, /ERR_INVALID_NDMO_RETENTION_DAYS/);
+
+      const badDaysFloat = await runAirlockCli(['report', '--retention-days', '1.5', '--json']);
+      assert.equal(badDaysFloat.exitCode, 2);
+      assert.match(badDaysFloat.stderr, /ERR_INVALID_NDMO_RETENTION_DAYS/);
+
+      const badDaysHigh = await runAirlockCli(['report', '--retention-days', '36501', '--json']);
+      assert.equal(badDaysHigh.exitCode, 2);
+      assert.match(badDaysHigh.stderr, /ERR_INVALID_NDMO_RETENTION_DAYS/);
 
       const verifyRes = await runAirlockCli(['audit-verify', packOut, '--json']);
       assert.equal(verifyRes.exitCode, 0, verifyRes.stderr);

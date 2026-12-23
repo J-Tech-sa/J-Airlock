@@ -1,6 +1,6 @@
 # J-Airlock Deployment Guide
 
-> **Document:** Deployment, Hardening, and Staging Verification Guide (`v1.0.0`)
+> **Document:** Deployment, Hardening, and Staging Verification Guide (`v1.1.0`)
 > **Authority:** J-Tech (Riyadh, Kingdom of Saudi Arabia) · **License:** [Apache-2.0](../LICENSE)
 > **Default Posture:** `0.0 B` WAN egress · `$0.00` vendor hosting · `0.0 MiB` VRAM (`<= 512 MiB` idle RSS on CPU-only install)
 > **Companions:** [Architecture](./ARCHITECTURE.md) · [Benchmarks](./BENCHMARKS.md) · [Troubleshooting](./TROUBLESHOOTING.md)
@@ -25,8 +25,12 @@
   - [4.3 SQLite WAL and Flight Directory Permissions](#43-sqlite-wal-and-flight-directory-permissions)
 - [5. Optional Local CUDA J-Decision-4B RiskGate](#5-optional-local-cuda-j-decision-4b-riskgate)
 - [6. Air-Gap Tarball Verification, Audit Checks and Upgrades](#6-air-gap-tarball-verification-audit-checks-and-upgrades)
-- [7. Authorized Live-Cloud Staging Verification Checklist](#7-authorized-live-cloud-staging-verification-checklist)
-- [8. Saudi Statutory Compliance Scope](#8-saudi-statutory-compliance-scope)
+- [7. Offline Container Kit and Air-Gap .sha256 Transfer](#7-offline-container-kit-and-air-gap-sha256-transfer)
+  - [7.1 Digest-Pinned Base Image and Offline Build Args](#71-digest-pinned-base-image-and-offline-build-args)
+  - [7.2 Air-Gap .sha256 Image Transfer Verification](#72-air-gap-sha256-image-transfer-verification)
+  - [7.3 Hardened Runtime Flags and Loopback Console Sidecar](#73-hardened-runtime-flags-and-loopback-console-sidecar)
+- [8. Authorized Live-Cloud Staging Verification Checklist](#8-authorized-live-cloud-staging-verification-checklist)
+- [9. Saudi Statutory Compliance Scope](#9-saudi-statutory-compliance-scope)
 
 ---
 
@@ -36,9 +40,9 @@ J-Airlock requires **Node.js `>= 22.18.0`** (for lazy `process.getBuiltinModule(
 
 | Package | Version | Role | Required Dependencies | Optional Dependencies / Peers |
 | :--- | :---: | :--- | :--- | :--- |
-| `@j-tech-sa/airlock` | `1.0.0` | Headless `9`-subpath core library | `hono`, `yaml`, `zod`, `@modelcontextprotocol/sdk` (`1.32.2`) + peers (`taac`, `taac-http`, `taac-mcp`, `decision`, `decision-taac`, `sigma`) | `@duckdb/node-api` (`2.0.1-r.1`), `@j-tech-sa/decision-llama` (`>=1.1.0 <2.0.0`) |
-| `@j-tech-sa/airlock-ui` | `1.0.0` | Loopback bilingual EN/AR console | `hono`, `zod` + peers (`airlock`, `taac`, `taac-http`, `taac-ui`) | None |
-| `@j-tech-sa/airlock-cli` | `1.0.0` | Executable CLI (`j-airlock`, `airlock`) | Direct dependencies on all required packages above (`npx` / `pnpm dlx` ready) | `@j-tech-sa/decision-llama` (`^1.1.0`); `@duckdb/node-api` flows optionally via `@j-tech-sa/sigma` |
+| `@j-tech-sa/airlock` | `1.1.0` | Headless `9`-subpath core library | `hono` (`4.13.28`), `yaml` (`2.9.1`), `zod` (`^4.0.0`), `@modelcontextprotocol/sdk` (`1.32.3`) + peers (`taac`, `taac-http`, `taac-mcp` `>=0.7.0 <1.0.0`; `decision`, `decision-taac` `>=1.1.0 <2.0.0`; `sigma` `>=1.1.0 <2.0.0`) | `@duckdb/node-api` (`2.0.1-r.1`), `@j-tech-sa/decision-llama` (`>=1.1.0 <2.0.0`) |
+| `@j-tech-sa/airlock-ui` | `1.1.0` | Loopback bilingual EN/AR console | `hono` (`4.13.28`), `zod` (`^4.0.0`) + peers (`airlock` `>=1.1.0 <2.0.0`; `taac`, `taac-http`, `taac-ui` `>=0.7.0 <1.0.0`) | None |
+| `@j-tech-sa/airlock-cli` | `1.1.0` | Executable CLI (`j-airlock`, `airlock`) | Direct dependencies on all required packages above (`npx` / `pnpm dlx` ready; `taac*` `^0.7.0`, `sigma` `^1.1.0`) | `@j-tech-sa/decision-llama` (`^1.1.0`); `@duckdb/node-api` flows optionally via `@j-tech-sa/sigma` |
 
 Package manifests: [core `package.json`](../packages/airlock/package.json), [UI `package.json`](../packages/airlock-ui/package.json), [CLI `package.json`](../packages/airlock-cli/package.json).
 
@@ -273,9 +277,16 @@ Verify package integrity, Proof Packs, and offline execution before promotion:
 2. **Proof Pack verification (`audit-verify`):**
 
 ```bash
-j-airlock report --out ./audit-pack --profile gcc-enterprise --report-id Q4-CHECK
+j-airlock report \
+  --out ./audit-pack \
+  --profile gcc-enterprise \
+  --report-id Q4-CHECK \
+  --ndmo-classification restricted \
+  --retention-days 90
 j-airlock audit-verify ./audit-pack --json
 ```
+
+   The optional `--ndmo-classification` (`public`, `restricted`, `confidential`, or `top_secret`) and `--retention-days` (`0..36500`) flags stamp NDMO governance metadata into `summary.json`, `summary.md`, `proof-pack.{en,ar}.html`, and the chained `ocsf-agent-v1` sample record. `audit-verify` remains backward-compatible with `v1.0.0` Proof Packs that omit NDMO metadata and fails closed (`exit 1`) on malformed values.
 
    Exit code `0` confirms valid `ed25519+ml-dsa-65` signatures, chained SHA-256 anchors, gate receipts, zero private keys stored inside `.jflight/`, PDPL Article 29 statutory hygiene, and `0.0 B` raw PII. Exit code `1` indicates tampering, downgrade, PII, or key exposure; exit code `2` indicates usage errors or missing files.
 
@@ -285,11 +296,89 @@ j-airlock audit-verify ./audit-pack --json
 CUDA_VISIBLE_DEVICES="" node --import ./scripts/wan-egress-guard.mjs --test
 ```
 
-4. **SemVer upgrade policy:** Pin exact versions in production lockfiles (`save-exact=true`). Keep `@j-tech-sa/taac*` (`>=0.6.0 <1.0.0`), `@j-tech-sa/decision*` (`>=1.1.0 <2.0.0`), and `@j-tech-sa/sigma` (`>=1.0.0 <2.0.0`) aligned to one resolved copy per package (`strictPeerDependencies: true`) to prevent duplicate runtime registries or mismatched `TaacError` classes. Re-run `j-airlock doctor --strict --json`, `j-airlock demo --json`, and `audit-verify` after every upgrade.
+4. **SemVer upgrade policy:** Pin exact versions in production lockfiles (`save-exact=true`). Keep `@j-tech-sa/taac*` (`>=0.7.0 <1.0.0`), `@j-tech-sa/decision*` (`>=1.1.0 <2.0.0`), `@j-tech-sa/sigma` (`>=1.1.0 <2.0.0`), `hono` (`4.x`, pinned to `4.13.28`), and `@modelcontextprotocol/sdk` (`1.32.3`) aligned to one resolved copy per package (`strictPeerDependencies: true`) to prevent duplicate runtime registries or mismatched `TaacError` classes. Because pre-`1.0` `@j-tech-sa/taac*` packages treat minor bumps as potentially breaking under SemVer carets, update `@j-tech-sa/airlock-cli`'s `^0.7.0` pins together with peer ranges on every `0.x` minor upgrade. Re-run `j-airlock doctor --strict --json`, `j-airlock demo --json`, and `audit-verify` after every upgrade.
 
 ---
 
-## 7. Authorized Live-Cloud Staging Verification Checklist
+## 7. Offline Container Kit and Air-Gap .sha256 Transfer
+
+The repository ships a hardened, zero-runtime-dependency container kit consisting of [Dockerfile](../Dockerfile), [.dockerignore](../.dockerignore), and [docker-compose.airgap.yml](../docker-compose.airgap.yml). Both stages use the same digest-pinned Node.js 22 Debian slim base, strip `npm`/`npx`/`corepack`/`yarn` from the runtime image, keep `/app` owned by `root:root` (`0755`), run strictly as `10001:10001` (`jairlock`), and set `J_AIRLOCK_AIRGAP_LOCK=1` with `NO_PROXY=*`.
+
+### 7.1 Digest-Pinned Base Image and Offline Build Args
+
+Default pinned base image in [Dockerfile](../Dockerfile):
+
+```text
+node:22.24.0-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298
+```
+
+Air-gapped sites with an internal registry mirror or a pre-loaded Node 22 Debian slim digest can override the base via `--build-arg NODE_BASE_IMAGE=<mirror-repo>@sha256:<digest>`.
+
+| Build Arg | Default | Purpose |
+| :--- | :---: | :--- |
+| `NODE_BASE_IMAGE` | `node:22.24.0-trixie-slim@sha256:4572...2298` | Digest-pinned builder and runtime base image |
+| `PNPM_VERSION` | `11.9.0` | Online builder fallback version when vendored args are empty |
+| `INSTALL_OPTIONAL` | `false` | Lean CPU build (`--no-optional`) by default; set `true` to include `@duckdb/node-api` and `@j-tech-sa/decision-llama` |
+| `PNPM_TGZ` | `""` | Path in build context (for example `offline/pnpm-11.9.0.tgz`) for offline builds |
+| `PNPM_STORE_TAR` | `""` | Path in build context (for example `offline/pnpm-store.tar.gz`) containing the pre-fetched pnpm v11 store |
+
+To build completely offline with `--network=none`, stage both vendored archives under `offline/` (kept readable by [.dockerignore](../.dockerignore)) and pass both build args together (passing only one fails closed). The offline builder passes `--trust-lockfile` to `pnpm` so supply-chain age verification against the live registry is skipped for the already-verified `pnpm-lock.yaml`:
+
+```bash
+docker build \
+  --network=none \
+  --build-arg PNPM_TGZ=offline/pnpm-11.9.0.tgz \
+  --build-arg PNPM_STORE_TAR=offline/pnpm-store.tar.gz \
+  --build-arg INSTALL_OPTIONAL=false \
+  -t j-airlock:1.1.0-airgap \
+  .
+```
+
+Connected staging hosts that pre-build the image for transfer can omit `PNPM_TGZ` and `PNPM_STORE_TAR` (or pass `--build-arg INSTALL_OPTIONAL=true` when DuckDB replay or local CUDA RiskGate is required). Remove `offline/` after exporting the image so no vendored archives linger in the working tree.
+
+### 7.2 Air-Gap .sha256 Image Transfer Verification
+
+Export, checksum, transfer across the air-gap boundary, and verify before loading:
+
+```bash
+# On the build host
+docker save j-airlock:1.1.0-airgap | gzip -n > j-airlock-1.1.0-airgap.tar.gz
+sha256sum j-airlock-1.1.0-airgap.tar.gz > j-airlock-1.1.0-airgap.tar.gz.sha256
+
+# On the air-gapped target host
+sha256sum -c j-airlock-1.1.0-airgap.tar.gz.sha256
+gunzip -c j-airlock-1.1.0-airgap.tar.gz | docker load
+```
+
+Confirm the loaded image exposes `1.1.0`, runs as `10001:10001`, and passes offline health checks with `0.0 B` WAN egress:
+
+```bash
+docker run --rm --network=none --read-only --cap-drop=ALL \
+  --security-opt=no-new-privileges:true --pids-limit=256 --memory=512m \
+  --tmpfs /tmp:noexec,nosuid,size=64m \
+  j-airlock:1.1.0-airgap --version
+```
+
+### 7.3 Hardened Runtime Flags and Loopback Console Sidecar
+
+All standalone and Compose runs enforce non-root `10001:10001`, read-only root filesystem, `--cap-drop=ALL`, `no-new-privileges:true`, `--pids-limit 256`, `--memory 512m`, and `--tmpfs /tmp:noexec,nosuid,size=64m`:
+
+```bash
+# Default offline CLI check (network_mode: "none")
+docker compose -f docker-compose.airgap.yml config -q
+docker compose -f docker-compose.airgap.yml run --rm airlock doctor --json
+docker compose -f docker-compose.airgap.yml run --rm airlock demo --json
+
+# Opt-in loopback console profile (internal: true, bound strictly to 127.0.0.1:4480)
+docker compose -f docker-compose.airgap.yml --profile ui config -q
+docker compose -f docker-compose.airgap.yml --profile ui up -d
+```
+
+Persistent state writes only to `/var/lib/j-airlock/state` and `/var/lib/j-airlock/flight` (`0750`, owned by `10001:10001`) backed by the `j_airlock_state` volume. The `airlock-ui` service checks `http://127.0.0.1:4480/api/state` using built-in Node `fetch`. Never change `--host` to `0.0.0.0`; for intranet access, attach a TLS 1.3 reverse-proxy sidecar with `network_mode: "service:airlock-ui"` that terminates TLS, strips any client-supplied `x-caller-role`, injects the authenticated role, and forwards strictly to `http://127.0.0.1:4480`.
+
+---
+
+## 8. Authorized Live-Cloud Staging Verification Checklist
 
 Because offline verification blocks all non-loopback sockets (`0.0 B` WAN), run this staging checklist under explicit organizational authorization **using synthetic canary data only** (zero real customer PII) before enabling Door 1 in production:
 
@@ -304,7 +393,7 @@ Because offline verification blocks all non-loopback sockets (`0.0 B` WAN), run 
 
 ---
 
-## 8. Saudi Statutory Compliance Scope
+## 9. Saudi Statutory Compliance Scope
 
 J-Airlock implements technical safeguards aligned with three Saudi regulatory baselines. Keep documentation and audit evidence strictly scoped to what the software technically verifies:
 

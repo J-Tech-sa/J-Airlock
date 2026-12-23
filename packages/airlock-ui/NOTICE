@@ -31,15 +31,15 @@ Additional peerDependency:
    - @j-tech-sa/airlock (>=1.0.0 <2.0.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
 
 1. Direct Runtime Dependencies
-   - hono (4.13.27) — License: MIT — Copyright (c) 2021 - present, Yusuke Wada and Hono contributors
+   - hono (4.13.28) — License: MIT — Copyright (c) 2021 - present, Yusuke Wada and Hono contributors
    - zod (4.6.7) — License: MIT — Copyright (c) 2025 Colin McDonnell
 
 2. J-Tech Sibling Packages (Apache-2.0)
-   - @j-tech-sa/taac (0.6.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+   - @j-tech-sa/taac (0.7.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
      defineTool, definePort, PiiSessionVault, and runtime primitives.
-   - @j-tech-sa/taac-http (0.6.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+   - @j-tech-sa/taac-http (0.7.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
      REST proxy and Hono HTTP adapter.
-   - @j-tech-sa/taac-ui (0.6.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
+   - @j-tech-sa/taac-ui (0.7.0) — License: Apache-2.0 — Copyright 2026 J-Tech (Saudi Arabia)
      Headless theme CSS generator and UI masking helpers (airlock-ui / airlock-cli only).
 
 3. Transitive Permissive Dependencies (Derived from pnpm-lock.yaml)

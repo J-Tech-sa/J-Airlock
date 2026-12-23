@@ -5,10 +5,10 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  hono: 4.13.27
+  hono: 4.13.28
   zod: 4.6.7
   yaml: 2.9.1
-  '@modelcontextprotocol/sdk': 1.32.2
+  '@modelcontextprotocol/sdk': 1.32.3
   '@duckdb/node-api': 2.0.1-r.1
   '@standard-schema/spec': 1.1.0
   '@hono/node-server': 2.1.6
@@ -36,11 +36,11 @@ importers:
   packages/airlock:
     dependencies:
       '@modelcontextprotocol/sdk':
-        specifier: 1.32.2
-        version: 1.32.2(zod@4.6.7)
+        specifier: 1.32.3
+        version: 1.32.3(zod@4.6.7)
       hono:
-        specifier: 4.13.27
-        version: 4.13.27
+        specifier: 4.13.28
+        version: 4.13.28
       yaml:
         specifier: 2.9.1
         version: 2.9.1
@@ -58,17 +58,17 @@ importers:
         specifier: 1.1.0
         version: 1.1.0
       '@j-tech-sa/sigma':
-        specifier: 1.0.0
-        version: 1.0.0
+        specifier: 1.1.0
+        version: 1.1.0
       '@j-tech-sa/taac':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.7.0
+        version: 0.7.0
       '@j-tech-sa/taac-http':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.7.0
+        version: 0.7.0
       '@j-tech-sa/taac-mcp':
-        specifier: 0.6.0
-        version: 0.6.0(zod@4.6.7)
+        specifier: 0.7.0
+        version: 0.7.0(zod@4.6.7)
       '@types/node':
         specifier: 22.20.8
         version: 22.20.8
@@ -91,26 +91,26 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0
       '@j-tech-sa/sigma':
-        specifier: ^1.0.0
-        version: 1.0.0
+        specifier: ^1.1.0
+        version: 1.1.0
       '@j-tech-sa/taac':
-        specifier: ^0.6.0
-        version: 0.6.0
+        specifier: ^0.7.0
+        version: 0.7.0
       '@j-tech-sa/taac-http':
-        specifier: ^0.6.0
-        version: 0.6.0
+        specifier: ^0.7.0
+        version: 0.7.0
       '@j-tech-sa/taac-mcp':
-        specifier: ^0.6.0
-        version: 0.6.0(zod@4.6.7)
+        specifier: ^0.7.0
+        version: 0.7.0(zod@4.6.7)
       '@j-tech-sa/taac-ui':
-        specifier: ^0.6.0
-        version: 0.6.0
+        specifier: ^0.7.0
+        version: 0.7.0
       '@modelcontextprotocol/sdk':
-        specifier: 1.32.2
-        version: 1.32.2(zod@4.6.7)
+        specifier: 1.32.3
+        version: 1.32.3(zod@4.6.7)
       hono:
-        specifier: 4.13.27
-        version: 4.13.27
+        specifier: 4.13.28
+        version: 4.13.28
       yaml:
         specifier: 2.9.1
         version: 2.9.1
@@ -132,8 +132,8 @@ importers:
   packages/airlock-ui:
     dependencies:
       hono:
-        specifier: 4.13.27
-        version: 4.13.27
+        specifier: 4.13.28
+        version: 4.13.28
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -148,20 +148,20 @@ importers:
         specifier: 1.1.0
         version: 1.1.0
       '@j-tech-sa/sigma':
-        specifier: 1.0.0
-        version: 1.0.0
+        specifier: 1.1.0
+        version: 1.1.0
       '@j-tech-sa/taac':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.7.0
+        version: 0.7.0
       '@j-tech-sa/taac-http':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.7.0
+        version: 0.7.0
       '@j-tech-sa/taac-mcp':
-        specifier: 0.6.0
-        version: 0.6.0(zod@4.6.7)
+        specifier: 0.7.0
+        version: 0.7.0(zod@4.6.7)
       '@j-tech-sa/taac-ui':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.7.0
+        version: 0.7.0
       '@types/node':
         specifier: 22.20.8
         version: 22.20.8
@@ -225,7 +225,7 @@ packages:
     resolution: {integrity: sha512-p/KH9MnfNcsm3sR6x4lNgm5j+QN4Et8srKredl9DZfXiyZ1UQ3aQ2YVpFLbqktYN5JI+DB+VZFKM2PqE5hLKjQ==}
     engines: {node: '>=20'}
     peerDependencies:
-      hono: 4.13.27
+      hono: 4.13.28
 
   '@j-tech-sa/decision-llama@1.1.0':
     resolution: {integrity: sha512-PC3O5LKhPXxb1iehFDo8OBVZqf072fHWZZRSRFQwerrC0+czOXE3hwiMsvm96a0WezvBORXMO/nUZC0VJjy6rw==}
@@ -239,21 +239,21 @@ packages:
     resolution: {integrity: sha512-SSxkOjR7CZsQRCnlta0j9OaG9C4MlYbalRmiEVYwU1W8YpIQmUGwLv6gTV1YQg4ofa3ipsUADgDvI34nU3DrfQ==}
     engines: {node: '>=22.18.0'}
 
-  '@j-tech-sa/sigma@1.0.0':
-    resolution: {integrity: sha512-v7EsmPCBPoGLivYuRSmWfavyYq2llD7WhlPOh7fOzEfO/4ukIibtXZo6dlb3fSKkO1W50rZwWwaotn1Fc+fMwg==}
+  '@j-tech-sa/sigma@1.1.0':
+    resolution: {integrity: sha512-MODJ7Exd+TNkMgYtzWDAvefhl8IZuLdL6CYFw03V0G100i2C/8CLa4R0JQwBGN7stFxbzMs/joApgNLbe85VXg==}
     engines: {node: '>=22.18.0', pnpm: '>=10.0.0'}
     hasBin: true
 
-  '@j-tech-sa/taac-http@0.6.0':
-    resolution: {integrity: sha512-hgFHBmH0BLElOPGtGKBB+yWRvwj7ZQt1brJgXayvyM8NwklMYyZSlzn3ktJvoFUmN/vYafL0ciWNxmpQ2ZnTrQ==}
+  '@j-tech-sa/taac-http@0.7.0':
+    resolution: {integrity: sha512-7Y+2o/AC93Hw+ZYSUQtoBQ6jqtPgn2COp41PG7/lONRONu8CLdOV3hMLLl5EeujCvX87ACsVO74N1erwhjrB3Q==}
     engines: {node: '>=22.0.0'}
 
-  '@j-tech-sa/taac-mcp@0.6.0':
-    resolution: {integrity: sha512-Zl8tptsqEUBrDIBn4hJJfnN8DIS2PaJBeRKdv5jsfvYosvmqQWfQ7k3LGtkaONNAiIq7rPwp+yAn2n1z7t/fAQ==}
+  '@j-tech-sa/taac-mcp@0.7.0':
+    resolution: {integrity: sha512-G6LnGJfLqTrlNabUTQE5/auSarJbC28Y2pDnnUsxYLqI3sZEz0Wsr3mrkdT1gKvvlF0RiK27H5jvhUmXK7dfcg==}
     engines: {node: '>=22.0.0'}
 
-  '@j-tech-sa/taac-ui@0.6.0':
-    resolution: {integrity: sha512-yOCdJPQp+vvA5qMCtk0WBeMtSaUrtb46utyeJZd95Fhs9hV7TIypPVQ6BmMOKqf4v80+EG1yGQV1Ale4vnCrZg==}
+  '@j-tech-sa/taac-ui@0.7.0':
+    resolution: {integrity: sha512-hHGsirRP9XU6LM4ekuQi6vDvDfz7XFVw6/eC+goGsaCl4NeDdqwGxvjNRlzHSAMFEEz/YjC7SwIOGGzIbH5vZQ==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       react: ^19.0.0 || ^18.0.0
@@ -267,12 +267,12 @@ packages:
       solid-js:
         optional: true
 
-  '@j-tech-sa/taac@0.6.0':
-    resolution: {integrity: sha512-ZyWXIINBttnNTMmJ5+eQV3ybHILOCas4yEsYqqeDqJ6N/S0/wCQK4YOs3wP0o/jxN/yOPk9FyIvcxhOkLo04+A==}
+  '@j-tech-sa/taac@0.7.0':
+    resolution: {integrity: sha512-OfgPsvIFW9QROghLn4/GN96nf75gjirMcKAUXq24bdnzp10T+M1FIH/2pehoTNygdMyfG5Td1Wyp7xRmTQyoxQ==}
     engines: {node: '>=22.0.0'}
 
-  '@modelcontextprotocol/sdk@1.32.2':
-    resolution: {integrity: sha512-SWsVtH/0vULSQStoZ6xxH2K09Li8fXYTMC64ZeogCdpZ3XSi1eCPOByV1OpuJxuI3OcmHhosDWYyii07tpPsLw==}
+  '@modelcontextprotocol/sdk@1.32.3':
+    resolution: {integrity: sha512-S6tReHTa9RR8WYYnofFPnLG4nqKWAQV6Oso4565HRMaPf0UwwMnfjM1SM+7wwVWhnleXTxuf0C1C6CAqUjE90w==}
     engines: {node: '>=18'}
     peerDependencies:
       '@cfworker/json-schema': ^4.1.1
@@ -461,8 +461,8 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hono@4.13.27:
-    resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
+  hono@4.13.28:
+    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
     engines: {node: '>=16.9.0'}
 
   http-errors@2.0.1:
@@ -712,9 +712,9 @@ snapshots:
       '@duckdb/node-bindings-win32-x64': 2.0.1-r.1
     optional: true
 
-  '@hono/node-server@2.1.6(hono@4.13.27)':
+  '@hono/node-server@2.1.6(hono@4.13.28)':
     dependencies:
-      hono: 4.13.27
+      hono: 4.13.28
 
   '@j-tech-sa/decision-llama@1.1.0':
     dependencies:
@@ -726,41 +726,41 @@ snapshots:
 
   '@j-tech-sa/decision@1.1.0': {}
 
-  '@j-tech-sa/sigma@1.0.0':
+  '@j-tech-sa/sigma@1.1.0':
     dependencies:
       yaml: 2.9.1
       zod: 4.6.7
     optionalDependencies:
       '@duckdb/node-api': 2.0.1-r.1
 
-  '@j-tech-sa/taac-http@0.6.0':
+  '@j-tech-sa/taac-http@0.7.0':
     dependencies:
-      '@j-tech-sa/taac': 0.6.0
-      hono: 4.13.27
+      '@j-tech-sa/taac': 0.7.0
+      hono: 4.13.28
 
-  '@j-tech-sa/taac-mcp@0.6.0(zod@4.6.7)':
+  '@j-tech-sa/taac-mcp@0.7.0(zod@4.6.7)':
     dependencies:
-      '@j-tech-sa/taac': 0.6.0
-      '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
+      '@j-tech-sa/taac': 0.7.0
+      '@modelcontextprotocol/sdk': 1.32.3(zod@4.6.7)
     transitivePeerDependencies:
       - '@cfworker/json-schema'
       - supports-color
       - zod
 
-  '@j-tech-sa/taac-ui@0.6.0':
+  '@j-tech-sa/taac-ui@0.7.0':
     dependencies:
-      '@j-tech-sa/taac': 0.6.0
+      '@j-tech-sa/taac': 0.7.0
       '@tanstack/form-core': 1.33.6
       '@tanstack/store': 0.11.3
 
-  '@j-tech-sa/taac@0.6.0':
+  '@j-tech-sa/taac@0.7.0':
     dependencies:
       '@standard-schema/spec': 1.1.0
       zod: 4.6.7
 
-  '@modelcontextprotocol/sdk@1.32.2(zod@4.6.7)':
+  '@modelcontextprotocol/sdk@1.32.3(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.1.6(hono@4.13.27)
+      '@hono/node-server': 2.1.6(hono@4.13.28)
       ajv: 8.20.0
       ajv-formats: 3.0.1
       content-type: 1.0.5
@@ -770,7 +770,7 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.3.0
       express-rate-limit: 8.7.6(express@5.3.0)
-      hono: 4.13.27
+      hono: 4.13.28
       jose: 6.3.1
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.1
@@ -986,7 +986,7 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hono@4.13.27: {}
+  hono@4.13.28: {}
 
   http-errors@2.0.1:
     dependencies:

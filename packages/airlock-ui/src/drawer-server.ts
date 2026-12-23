@@ -240,7 +240,7 @@ export function createDrawerHonoApp(
   const taacAdapter = createHttpAdapter(runtime.taacRuntime, {
     basePath: '/taac',
     openApiTitle: 'J-Airlock UI Console Runtime API',
-    openApiVersion: '1.0.0',
+    openApiVersion: '1.1.0',
     defaultTenantId: runtime.tenantId,
     defaultCallerId: 'console-ui',
     defaultCallerRole: 'team',

@@ -17,7 +17,7 @@
   <a href="../../LICENSE"><img alt="License: Apache-2.0" src="../../brand/assets/badge-license.svg" height="20"></a>
   <a href="../../package.json"><img alt="Node.js >= 22.18" src="../../brand/assets/badge-node.svg" height="20"></a>
   <a href="../../tsconfig.base.json"><img alt="TypeScript Strict ESM" src="../../brand/assets/badge-typescript.svg" height="20"></a>
-  <a href="package.json"><img alt="Packages: 3 v1.0.0" src="../../brand/assets/badge-packages.svg" height="20"></a>
+  <a href="package.json"><img alt="Packages: 3 v1.1.0" src="../../brand/assets/badge-packages.svg" height="20"></a>
   <a href="../../SECURITY.md"><img alt="WAN Egress: 0.0 B" src="../../brand/assets/badge-wan.svg" height="20"></a>
 </p>
 
@@ -45,7 +45,7 @@ pnpm add --no-optional --ignore-scripts @j-tech-sa/airlock-cli
 | `j-airlock demo [--json] [--ui] [--profile <id>] [--out <dir>] [--host <h>] [--port <n>]` | Offline PII masking, policy denial, `409` drift, 2-step `LIFO` rewind, and signed Proof Pack demo |
 | `j-airlock doctor [--json] [--strict] [--host <h>]` | Runtime, default-`OFF` egress, lazy SQLite, `ML-DSA-65`, optional addons, and loopback checks |
 | `j-airlock wrap-openapi <spec> [--out <dir>] [--profile <id>] [--json]` | Compile local OpenAPI `3.0.x`/`3.1.x` spec into guarded `J-TaaC` tools and compact catalog |
-| `j-airlock report [--out <dir>] [--profile <id>] [--report-id <id>] [--window <utc>] [--json]` | Generate `Ed25519 + ML-DSA-65` signed bilingual Sovereign Proof Pack |
+| `j-airlock report [--out <dir>] [--profile <id>] [--report-id <id>] [--window <utc>] [--ndmo-classification <tier>] [--retention-days <days>] [--json]` | Generate `Ed25519 + ML-DSA-65` signed bilingual Sovereign Proof Pack (optional NDMO tier & `0..36500` retention days; exit `2` on invalid values) |
 | `j-airlock audit-verify <dir> [--json]` | Verify Proof Pack hash chain, signatures, zero private keys, PDPL Art. 29 hygiene, and zero raw PII |
 | `j-airlock export-siem [--dialect <id\|all>] [--out <dir>] [--json]` | Export `28` `ocsf-agent-v1` Sigma rules across `6` SIEM dialects (`168/168`) |
 | `j-airlock replay [--input <jsonl>] [--memory-limit <lim>] [--json]` | Replay OCSF JSONL or `.jflight` records via optional DuckDB addon |
@@ -131,6 +131,7 @@ Global flags: `-h` / `--help`, `-v` / `--version`.
 - **Honest reversibility:** Opaque `stdio` MCP tools without `readOnlyHint: true` default to `mutates: true` and `reversible: false`.
 - **Loopback-only console:** Rejects `0.0.0.0` and `localhost` with `ERR_NON_LOOPBACK_FORBIDDEN` (use `127.0.0.1` or `::1`).
 - **Optional DuckDB:** `replay` fails closed with `ERR_SIGMA_DUCKDB_UNAVAILABLE` if `@duckdb/node-api` is omitted.
+- **Aligned `v1.1.0` runtime dependencies:** Bundles `@j-tech-sa/taac* ^0.7.0`, `@j-tech-sa/sigma ^1.1.0`, `hono ^4.13.28`, and `@modelcontextprotocol/sdk 1.32.3` (`@j-tech-sa/decision-llama` optional).
 - **Guides:** [Architecture](../../docs/ARCHITECTURE.md) · [Deployment](../../docs/DEPLOYMENT.md) · [Benchmarks](../../docs/BENCHMARKS.md) · [Troubleshooting](../../docs/TROUBLESHOOTING.md) · [Coding Agent Blueprint](../../examples/coding-agent-mcp/README.md).
 
 ## License

@@ -9,4 +9,5 @@ export * from './loop-breaker.js';
 export * from './gcc-profiles.js';
 export * from './riyadh-hours-rule.js';
 export * from './sar-spend-cap-rule.js';
+export * from './ndmo-classification.js';
 export * from './risk-gate-host.js';

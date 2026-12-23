@@ -15,6 +15,7 @@ import {
   type RiskGateDecision,
 } from '@j-tech-sa/decision-taac';
 import { sweepTextForPii } from '../recorder/pii-sweep.js';
+import { verifySummaryNdmoMetadata } from './ndmo-proof-pack.js';
 
 export type AuditVerifyExitCode = 0 | 1 | 2;
 
@@ -319,6 +320,7 @@ export async function verifySovereignProofPack(packDir: string): Promise<AuditVe
     if (anchorManifest && summaryObj.anchorManifest?.tipEntrySha256 !== anchorManifest.tipEntrySha256) {
       issues.push({ code: 'ERR_SUMMARY_DIGEST_MISMATCH', message: 'summary.json tipEntrySha256 mismatches anchor manifest', target: 'summary.json' });
     }
+    verifySummaryNdmoMetadata(summaryObj as Readonly<Record<string, unknown>>, issues);
   } catch {
     issues.push({ code: 'ERR_INVALID_SUMMARY_JSON', message: 'Corrupt summary.json', target: 'summary.json' });
   }

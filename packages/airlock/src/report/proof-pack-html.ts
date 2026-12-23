@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AuditAnchorManifest } from '@j-tech-sa/decision-taac';
 import { assertZeroRawPiiInText } from '../recorder/zero-pii-pipeline.js';
+import { buildNdmoManifestRows, buildNdmoSummaryMarkdownSection, type NdmoProofPackMetadata } from './ndmo-proof-pack.js';
 import {
   codeSeg, escapeHtml, escapeHtmlNoBackticks, escapeMarkdownHeading, escapeMarkdownInlineCode,
   escapeMarkdownTableCell, renderTextSegmentsHtml, renderTextSegmentsMarkdown,
@@ -22,7 +23,7 @@ export interface ProofPackRenderInput {
   readonly reportId: string; readonly profileId: string; readonly windowUtc: string; readonly generatedAtIso: string; readonly siemCoverage: string;
   readonly totalChecks: number; readonly verifiedCount: number; readonly stepUpCount: number; readonly blockedCount: number;
   readonly publicKeyBytes: number; readonly signatureBytes: number; readonly anchorManifest: AuditAnchorManifest;
-  readonly ocsfSampleJson: string; readonly rows: readonly ProofPackEvidenceRow[];
+  readonly ocsfSampleJson: string; readonly rows: readonly ProofPackEvidenceRow[]; readonly ndmoGovernance?: NdmoProofPackMetadata | undefined;
 }
 
 export const STRICT_PROOF_PACK_CSP =
@@ -107,6 +108,7 @@ function getArCopy(input: ProofPackRenderInput) {
       ['حجم التوقيع', `${input.signatureBytes.toLocaleString('en-US')} B (ML-DSA-65)`],
       ['ملخص الجذر التشفيري', `sha256:${input.anchorManifest.tipEntrySha256}`],
       ['تنسيق المغلف القياسي', 'تنسيق البيانات القياسي · ملخص بمفتاح + FIPS 204'],
+      ...buildNdmoManifestRows('ar', input.ndmoGovernance),
     ] as const,
     ocsfTitle: 'نموذج حدث تدقيق مهيكل',
     ocsfMeta: 'ocsf-agent-v1',
@@ -186,6 +188,7 @@ function getEnCopy(input: ProofPackRenderInput) {
       ['Signature Size', `${input.signatureBytes.toLocaleString('en-US')} B (ML-DSA-65)`],
       ['Root Custody Digest', `sha256:${input.anchorManifest.tipEntrySha256}`],
       ['Canonical Envelope', 'Canonical data formatting · Keyed Digest + FIPS 204'],
+      ...buildNdmoManifestRows('en', input.ndmoGovernance),
     ] as const,
     ocsfTitle: 'Structured Audit Event Sample',
     ocsfMeta: 'ocsf-agent-v1',
@@ -376,7 +379,7 @@ ${rowsMd}
 - **Sequence Range:** \`${input.anchorManifest.startSeq}..${input.anchorManifest.endSeq}\`
 - **Tip Digest:** ${safeTipDigest}
 - **Public Key Size:** \`${input.publicKeyBytes} B\` (\`ML-DSA-65\`)
-- **Signature Size:** \`${input.signatureBytes} B\` (\`ML-DSA-65\`)
+- **Signature Size:** \`${input.signatureBytes} B\` (\`ML-DSA-65\`)${buildNdmoSummaryMarkdownSection(input.ndmoGovernance)}
 
 ## PDPL Article 29 Technical Scope
 

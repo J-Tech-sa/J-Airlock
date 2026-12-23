@@ -7,6 +7,7 @@ import type {
   ExternalStreamChunk,
   ExternalToggleSnapshot,
   ExternalToggleStateUpdate,
+  NdmoDataClassification,
   OutboundPrivacyPort,
   PrivacyScrubMode,
   Role,
@@ -64,6 +65,8 @@ export interface OutboundModelInvocationRequest {
   readonly callerRole?: Role | undefined;
   readonly preserveCorporateZatcaVat?: boolean | undefined;
   readonly boundaryContext?: BoundaryContext | undefined;
+  readonly ndmoClassification?: NdmoDataClassification | undefined;
+  readonly retentionDays?: number | undefined;
   readonly privacyMode?: PrivacyScrubMode | undefined;
   readonly allowPrivateNetwork?: boolean | undefined;
   readonly allowPublicWan?: boolean | undefined;
@@ -117,6 +120,8 @@ export interface McpRelayInvocationRequest {
   readonly reservedControlPorts?: ReadonlyArray<number | readonly [number, number]> | undefined;
   readonly preserveCorporateZatcaVat?: boolean | undefined;
   readonly boundaryContext?: BoundaryContext | undefined;
+  readonly ndmoClassification?: NdmoDataClassification | undefined;
+  readonly retentionDays?: number | undefined;
   readonly signal?: AbortSignal | undefined;
   readonly dnsLookup?: DnsLookupFn | undefined;
   readonly transport?: ExternalFetchTransport | undefined;

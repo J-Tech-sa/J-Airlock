@@ -1,6 +1,6 @@
 # J-Airlock Architecture Guide
 
-> **Document:** Architecture Reference (`@j-tech-sa/airlock`, `@j-tech-sa/airlock-ui`, `@j-tech-sa/airlock-cli` `v1.0.0`)
+> **Document:** Architecture Reference (`@j-tech-sa/airlock`, `@j-tech-sa/airlock-ui`, `@j-tech-sa/airlock-cli` `v1.1.0`)
 > **Authority:** J-Tech (Riyadh, Kingdom of Saudi Arabia) · **License:** [Apache-2.0](../LICENSE)
 > **Default Posture:** `0.0 B` WAN egress · `$0.00` vendor hosting · `0.0 MiB` VRAM (CPU-first) · **PDPL Article 29**, **NCA ECC-2:2024**, **ZATCA Phase-2 Tags `1..9`** (`structuralPreCheckOnly: true`)
 > **Companions:** [Deployment](./DEPLOYMENT.md) · [Benchmarks](./BENCHMARKS.md) · [Troubleshooting](./TROUBLESHOOTING.md)
@@ -100,15 +100,16 @@ Every Door 1 call evaluates policy denials (**HTTP `403`**) strictly **before** 
 
 1. `assertNonPrcAirlockTarget()` -> `403 ERR_PRC_EXTERNAL_DENIED` (`prc_host`, `prc_model`, `prc_ipv4`, `prc_ipv6`; covers Punycode, NAT64, IPv4-mapped IPv6).
 2. `assertZatcaVatEgressPolicy()` -> `403 ERR_ZATCA_VAT_PRESERVE_EXTERNAL_DENIED` when `preserveCorporateZatcaVat: true` on external egress (`boundaryContext: 'external_egress'`).
-3. `validateExternalUrl()`, `assertSafeResolvedIp()`, and `safeExternalFetch()` -> `403` (`ERR_EXTERNAL_URL_INVALID`, `ERR_EXTERNAL_USERINFO_BLOCKED`, `ERR_EXTERNAL_REDIRECT_BLOCKED`, `ERR_EXTERNAL_SSRF_DENIED`) with pinned-socket dispatch preventing DNS rebinding across redirects or metadata IPs (`169.254.169.254`, `100.100.100.200`, `fe80::/10`, CGNAT `100.64.0.0/10`, reserved ports).
-4. `toggleStore.assertReadyForRuntime()` -> `503 ERR_AIRLOCK_EGRESS_DISABLED` (`ERR_EXTERNAL_ABSENT` or `ERR_SOVEREIGN_AIRGAP_LOCKED`, `0` tokens generated, `0.0 B` WAN).
-5. `SessionBudgetLedger` and `RunawayLoopCircuitBreaker` -> `429 ERR_AIRLOCK_BUDGET_EXCEEDED` / `429 ERR_AIRLOCK_LOOP_TRIPPED`.
+3. `assertNdmoEgressPolicy()` -> `403 ERR_NDMO_CLASSIFICATION_DENIED` when `ndmoClassification` exceeds `maxExternalClassification` (or is unlabeled with `allowExternalForUnlabeled: false`) on external egress.
+4. `validateExternalUrl()`, `assertSafeResolvedIp()`, and `safeExternalFetch()` -> `403` (`ERR_EXTERNAL_URL_INVALID`, `ERR_EXTERNAL_USERINFO_BLOCKED`, `ERR_EXTERNAL_REDIRECT_BLOCKED`, `ERR_EXTERNAL_SSRF_DENIED`) with pinned-socket dispatch preventing DNS rebinding across redirects or metadata IPs (`169.254.169.254`, `100.100.100.200`, `fe80::/10`, CGNAT `100.64.0.0/10`, reserved ports).
+5. `toggleStore.assertReadyForRuntime()` -> `503 ERR_AIRLOCK_EGRESS_DISABLED` (`ERR_EXTERNAL_ABSENT` or `ERR_SOVEREIGN_AIRGAP_LOCKED`, `0` tokens generated, `0.0 B` WAN).
+6. `SessionBudgetLedger` and `RunawayLoopCircuitBreaker` -> `429 ERR_AIRLOCK_BUDGET_EXCEEDED` / `429 ERR_AIRLOCK_LOOP_TRIPPED`.
 
 ---
 
 ## 2. Three-Package Workspace and Acyclic Subpath Graph
 
-J-Airlock ships as three coordinated `Apache-2.0` ESM packages at `v1.0.0` (`"sideEffects": false`, Node `>= 22.18.0`, pnpm `>= 10.0.0`). See the live manifests: [core `package.json`](../packages/airlock/package.json), [UI `package.json`](../packages/airlock-ui/package.json), and [CLI `package.json`](../packages/airlock-cli/package.json).
+J-Airlock ships as three coordinated `Apache-2.0` ESM packages at `v1.1.0` (`"sideEffects": false`, Node `>= 22.18.0`, pnpm `>= 10.0.0`). See the live manifests: [core `package.json`](../packages/airlock/package.json), [UI `package.json`](../packages/airlock-ui/package.json), and [CLI `package.json`](../packages/airlock-cli/package.json).
 
 ### 2.1 Package Dependency Graph
 
@@ -117,11 +118,11 @@ flowchart TD
   CLI["@j-tech-sa/airlock-cli (Direct deps, bin: j-airlock / airlock)"]
   UI["@j-tech-sa/airlock-ui (Loopback Hono Console, peer: taac-ui)"]
   CORE["@j-tech-sa/airlock (Headless 9-Subpath Library, 0 taac-ui)"]
-  TAAC["@j-tech-sa/taac, -http, -mcp (>=0.6.0 <1.0.0)"]
-  TAACUI["@j-tech-sa/taac-ui (>=0.6.0 <1.0.0)"]
+  TAAC["@j-tech-sa/taac, -http, -mcp (>=0.7.0 <1.0.0)"]
+  TAACUI["@j-tech-sa/taac-ui (>=0.7.0 <1.0.0)"]
   DEC["@j-tech-sa/decision, -taac (>=1.1.0 <2.0.0)"]
   DECLLAMA["@j-tech-sa/decision-llama (Optional CUDA 4B)"]
-  SIGMA["@j-tech-sa/sigma (>=1.0.0 <2.0.0)"]
+  SIGMA["@j-tech-sa/sigma (>=1.1.0 <2.0.0)"]
   DUCK["@duckdb/node-api (Optional 2.0.1-r.1)"]
 
   CLI -->|direct dep| CORE
@@ -146,7 +147,7 @@ flowchart TD
 Key isolation invariants:
 
 - `@j-tech-sa/airlock` declares **`0` `@j-tech-sa/taac-ui` dependencies or peers**, keeping the core library strictly headless.
-- `@j-tech-sa/airlock` declares all J-TaaC, J-Decision, J-Sigma, and optional `@duckdb/node-api` / `@j-tech-sa/decision-llama` packages in `peerDependencies` (avoiding duplicate SDK instances inside host applications). Direct `dependencies` are limited to `hono`, `yaml`, `zod`, and `@modelcontextprotocol/sdk` (`1.32.2`, exact pin matching `@j-tech-sa/taac-mcp` for nominal `Server` class type identity).
+- `@j-tech-sa/airlock` declares all J-TaaC, J-Decision, J-Sigma, and optional `@duckdb/node-api` / `@j-tech-sa/decision-llama` packages in `peerDependencies` (avoiding duplicate SDK instances inside host applications). Direct `dependencies` are limited to `hono` (`4.13.28`), `yaml`, `zod`, and `@modelcontextprotocol/sdk` (`1.32.3`, exact pin matching `@j-tech-sa/taac-mcp` for nominal `Server` class type identity).
 - `@j-tech-sa/airlock-cli` lists all runtime SDKs as direct `dependencies` so one-command `npx` or `pnpm dlx` launches work without requiring callers to pre-install peers. Only `@j-tech-sa/decision-llama` is an `optionalDependencies` entry (`@duckdb/node-api` flows optionally through `@j-tech-sa/sigma`).
 
 ### 2.2 Nine-Subpath Core API and Layer Ranks
@@ -155,17 +156,17 @@ Every subpath barrel uses pure `export *` re-exports inside an acyclic directed 
 
 | Subpath | Rank | Frozen Baseline Entries | Current `api-snapshot.json` Leaf Count | Primary Responsibility |
 | :--- | :---: | :---: | :---: | :--- |
-| `./schema` | `0` | `73` | `73` | Config Zod schemas (`jitless`), `24`-key `AIRLOCK_ERROR_CODES`, `ocsf-agent-v1` profile, canonical `PdplUnmaskedPiiError` re-export |
-| `./policy` | `1` | `85` | `85` | PRC tables, Non-PRC guard, pinned-DNS SSRF + transport, ZATCA/env scrubber, budget ledger, loop breaker, GCC profiles, `AirlockRiskGateHost` |
-| `./recorder` | `1` | `100` | `152` | `28` Sigma rules (`Packs A..D`), `6`-dialect exporter, SQLite/DuckDB replay, `benign-id-guard.ts`, `7`-surface sweep, `.jflight`, pure-TS FIPS 204 `ML-DSA-65` |
+| `./schema` | `0` | `73` | `85` | Config Zod schemas (`jitless`), `25`-key `AIRLOCK_ERROR_CODES` (incl. `ERR_NDMO_CLASSIFICATION_DENIED`), `ocsf-agent-v1` (`99` cols, `298` aliases), NDMO schemas, canonical `PdplUnmaskedPiiError` re-export |
+| `./policy` | `1` | `85` | `94` | PRC tables, Non-PRC guard, pinned-DNS SSRF + transport, `ndmo-classification.ts`, ZATCA/env scrubber, budget ledger, loop breaker, GCC profiles, `AirlockRiskGateHost` |
+| `./recorder` | `1` | `100` | `152` | `28` Sigma rules (`Packs A..D`), `6`-dialect exporter w/ optional `J-Sigma v1.1.0` rule provenance, SQLite/DuckDB replay, `benign-id-guard.ts`, `7`-surface sweep, `.jflight` (optional `ndmoGovernance`), pure-TS FIPS 204 `ML-DSA-65` |
 | `./egress` | `2` | `77` | `78` | Door 1 airlock, `AirlockToggleStore`, `PiiSessionVault` Modes `1`/`2`, Arm C alias table, `8` runtime adapters, local-first router, admin tools |
 | `./openapi` | `2` | `56` | `56` | Door 2 `Tier B` `wrap-openapi`, REST proxy, schema builder, `AirlockTransactionHost`, `SqliteWalUndoLedger`, LIFO rewind & `--resume` |
-| `./report` | `2` | `49` | `49` | Bilingual static Proof Pack HTML/Markdown generator, Strict CSP assets, `audit-verify`, `runOneBitTamperSelfTest()` |
+| `./report` | `2` | `49` | `55` | Bilingual static Proof Pack HTML/Markdown generator (`ndmo-proof-pack.ts`), Strict CSP assets, `audit-verify` (`ERR_INVALID_NDMO_METADATA`), `runOneBitTamperSelfTest()` |
 | `./proxy` | `3` | `38` | `38` | Door 2 `Tier A` `stdio`/Streamable HTTP MCP proxy, opt-in `compensate()` registry, elicitation guard, `Tier B` HTTP host |
 | `./cli` | `4` | `13` | `13` | Programmatic `runAirlockDemo()`, `runAirlockDoctor()`, MCP snippet builders, and re-exports (`6` overlapping leaf symbols) |
-| `.` *(root)* | `5` | *(aggregates)* | `531` | Unified `export *` barrel across the `7` library subpaths (`544 - 13 = 531`, excludes `./cli` side effects) |
+| `.` *(root)* | `5` | *(aggregates)* | `558` | Unified `export *` barrel across the `7` library subpaths (`571 - 13 = 558`, excludes `./cli` side effects) |
 
-> **Snapshot reconciliation note:** In `packages/airlock/api-snapshot.json`, the frozen baseline header records `frozenTotalEntries: 491` (`485` unique symbols across the `8` leaf subpaths excluding the `6` `./cli` re-exports). After internal module barrel exports in `./recorder` (`152` vs `100` excluding internal NTT helpers) and `./egress` (`78` vs `77`), the current `subpaths` leaf sum is `544`, and the root `.` barrel exposes `531` symbols (excluding `./cli`'s `13` entries).
+> **Snapshot reconciliation note:** In `packages/airlock/api-snapshot.json`, the frozen baseline header records `frozenTotalEntries: 491` (`485` unique symbols across the `8` leaf subpaths excluding the `6` `./cli` re-exports). Including `v1.1.0` optional NDMO helpers (`./schema`, `./policy`, `./report`) and internal module barrel exports in `./recorder` (`152` vs `100`) and `./egress` (`78` vs `77`), the current `subpaths` leaf sum is `571`, and the root `.` barrel exposes `558` symbols (excluding `./cli`'s `13` entries).
 
 ---
 
@@ -245,7 +246,7 @@ For REST APIs wrapped by `wrapOpenApiToAirlockTools()` (`@j-tech-sa/airlock/open
 
 ### 5.1 ocsf-agent-v1 Schema Profile
 
-`OCSF_AGENT_SCHEMA_PROFILE` (`id: 'ocsf-agent-v1'` in `@j-tech-sa/airlock/schema`) extends `ocsf-extended-v1` with **`99` SQL columns**, `34` new allowlisted unmapped keys, and **`294` total unmapped aliases** (`allowArbitraryUnmappedKeys: false`). Unmapped or disallowed keys fail closed inside `AirlockSigmaEvaluator` (`ERR_SIGMA_DISALLOWED_FIELD`, `ERR_SIGMA_UNMAPPED_FIELD`).
+`OCSF_AGENT_SCHEMA_PROFILE` (`id: 'ocsf-agent-v1'` in `@j-tech-sa/airlock/schema`) extends `ocsf-extended-v1` with **`99` SQL columns**, `36` new allowlisted unmapped keys (including `ndmo_classification` and `ndmo_retention_days`), and **`298` total unmapped aliases** (including `ndmo.classification` and `ndmo.retention_days`; `allowArbitraryUnmappedKeys: false`). Unmapped or disallowed keys fail closed inside `AirlockSigmaEvaluator` (`ERR_SIGMA_DISALLOWED_FIELD`, `ERR_SIGMA_UNMAPPED_FIELD`).
 
 ### 5.2 Twenty-Eight Sigma Rules Across Packs A to D
 
@@ -260,7 +261,7 @@ All `28` `Apache-2.0` Sigma-for-Agents rules target `product: j-airlock` and par
 
 ### 5.3 Six-Dialect Compilation and Lazy SQLite vs DuckDB
 
-`exportAirlockSigmaPack()` compiles all `28` rules across `6` dialects (`168` total outputs, `0` warnings): `sqlite`, `duckdb`, `opensearch_dsl`, `splunk_spl`, `sentinel_kql`, and `qradar_aql`.
+`exportAirlockSigmaPack()` compiles all `28` rules across `6` dialects (`168` total outputs, `0` warnings): `sqlite`, `duckdb`, `opensearch_dsl`, `splunk_spl`, `sentinel_kql`, and `qradar_aql`. Optional `J-Sigma v1.1.0` rule provenance fields (`sourceSha256`, `level`, `tags`, and `schemaProfileId`) are passed through on `CompiledAirlockSiemRule` and `CompiledRuleOutputSchema` when supplied (`168/168` outputs populated).
 
 - **Default Engine (`SqliteSigmaEngine`):** Uses Node `22`'s built-in `node:sqlite` resolved lazily via `process.getBuiltinModule('node:sqlite')` inside initialization rather than top-level static imports, eliminating `ExperimentalWarning: SQLite` noise on startup and `--help`/`--json` commands.
 - **Optional Analytics Engine (`DuckDbSigmaEngine`):** Loaded dynamically via `@j-tech-sa/sigma/duckdb` only when `j-airlock replay` or `runDuckDbReplay()` runs (`memoryLimit: '256MB'` default). Omitting `@duckdb/node-api` keeps core workflows operational and causes `replay` to fail closed with `ERR_SIGMA_DUCKDB_UNAVAILABLE`. Both engines produce identical SHA-256 match digests (`verifySqliteDuckDbParity()`).
@@ -275,7 +276,7 @@ Because Node `v22.22.3` rejects native `ML-DSA-65` key generation (`ERR_INVALID_
 
 ### 5.5 Bilingual Sovereign Proof Pack
 
-`generateSovereignProofPack()` (`@j-tech-sa/airlock/report`) emits self-contained English and Arabic audit bundles (`proof-pack.en.html`, `proof-pack.ar.html`, `summary.md`, `summary.json`, `.jflight/`, offline fonts, CSS, and brand PNGs). All rendered strings pass through structured `{ text } | { code }` segments (`proof-pack-segments.ts`) with odd-backtick-safe inline code formatting, HTML/Markdown escaping, and `0` raw Markdown backticks in HTML/DOM output. `verifySovereignProofPack()` (`j-airlock audit-verify <dir>`) re-verifies signatures, digests, zero private keys in `.jflight/`, PDPL Article 29 statutory hygiene, and `0.0 B` raw PII.
+`generateSovereignProofPack()` (`@j-tech-sa/airlock/report`) emits self-contained English and Arabic audit bundles (`proof-pack.en.html`, `proof-pack.ar.html`, `summary.md`, `summary.json`, `.jflight/`, offline fonts, CSS, and brand PNGs). When optional `ndmoClassification` or `retentionDays` are provided (`report/ndmo-proof-pack.ts`), `ndmoGovernance` is stamped into `summary.json`, `summary.md`, `proof-pack.{en,ar}.html`, and `ocsfSample.unmapped_attrs`. All rendered strings pass through structured `{ text } | { code }` segments (`proof-pack-segments.ts`) with odd-backtick-safe inline code formatting, HTML/Markdown escaping, and `0` raw Markdown backticks in HTML/DOM output. `verifySovereignProofPack()` (`j-airlock audit-verify <dir>`) re-verifies signatures, digests, zero private keys in `.jflight/`, PDPL Article 29 statutory hygiene, optional `ndmoGovernance` (`v1.0.0` packs without it remain valid; malformed or empty `ndmoGovernance` fails with exit `1` `ERR_INVALID_NDMO_METADATA`), and `0.0 B` raw PII.
 
 ---
 

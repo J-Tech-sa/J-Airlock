@@ -14,7 +14,8 @@ import {
   type ZatcaInvoiceProfile,
   type ZatcaPhase2TlvValidationResult,
 } from '@j-tech-sa/decision-taac';
-import type { AirlockProfileId, Role } from '../schema/index.js';
+import type { AirlockProfileId, NdmoClassificationPolicy, Role } from '../schema/index.js';
+import { createNdmoClassificationRule, resolveNdmoGovernancePolicy } from './ndmo-classification.js';
 import { createRiyadhBusinessHoursRule, type RiyadhBusinessHoursOptions } from './riyadh-hours-rule.js';
 import {
   PROFILE_SAR_THRESHOLDS,
@@ -48,6 +49,7 @@ export interface GccAirlockProfileOptions {
   readonly callerRole?: Role | undefined;
   readonly mutates?: boolean | undefined;
   readonly stepUpConfirmed?: boolean | undefined;
+  readonly ndmoPolicy?: Partial<NdmoClassificationPolicy> | undefined;
 }
 
 export interface GccAirlockPolicyProfile {
@@ -60,6 +62,7 @@ export interface GccAirlockPolicyProfile {
   readonly allowMediumAuto: false;
   readonly minAllowConfidence: number;
   readonly allowUncalibrated: boolean;
+  readonly ndmoPolicy: NdmoClassificationPolicy;
   readonly spendThresholds: SarSpendCapThresholds;
   readonly rules: readonly DeterministicRule[];
   readonly ruleIds: readonly string[];
@@ -168,6 +171,7 @@ export function createGccAirlockPolicyProfile(
   options: GccAirlockProfileOptions = {},
 ): GccAirlockPolicyProfile {
   const resolvedId = parseAirlockProfileFlag(profileId);
+  const ndmoPolicy = resolveNdmoGovernancePolicy(resolvedId, options.ndmoPolicy);
   const packOpts = buildCompliancePackOptions(options);
   const targetIds = options.guardQuestionIds !== undefined || options.riskQuestionIds !== undefined
     ? [...(options.guardQuestionIds ?? []), ...(options.riskQuestionIds ?? [])]
@@ -219,6 +223,13 @@ export function createGccAirlockPolicyProfile(
       id: `airlock_gcc_sar_spend_stepup_${resolvedId}`,
       mode: 'exact_match',
     }),
+    createNdmoClassificationRule({
+      id: `airlock_ndmo_classification_${resolvedId}`,
+      profileId: resolvedId,
+      policy: ndmoPolicy,
+      ...(targetIds !== undefined ? { questionIds: targetIds } : {}),
+      ...(options.denyOptionKeys !== undefined ? { denyOptionKeys: options.denyOptionKeys } : {}),
+    }),
   );
 
   const rules = dedupeRulesById([...gccPack, ...globalRules, ...taacDefaultRules, ...roeRules, ...customRules]);
@@ -234,6 +245,7 @@ export function createGccAirlockPolicyProfile(
     allowMediumAuto: false,
     minAllowConfidence: options.minAllowConfidence ?? defaultMinConfidence,
     allowUncalibrated: options.allowUncalibrated ?? false,
+    ndmoPolicy,
     spendThresholds: PROFILE_SAR_THRESHOLDS[resolvedId],
     rules,
     ruleIds: rules.map((r) => r.id),
