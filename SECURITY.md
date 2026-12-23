@@ -10,8 +10,9 @@
 
 | Version | Security Support | Release State |
 | :--- | :--- | :--- |
-| **`1.0.x`** | Supported | Current release baseline (`Apache-2.0`) |
-| **`< 1.0.0`** | Unsupported | Pre-release; upgrade to `1.0.x` |
+| **`1.1.x`** | Supported | Current release baseline (`Apache-2.0`) |
+| **`1.0.x`** | Maintenance | Previous release; upgrade to `1.1.x` recommended |
+| **`< 1.0.0`** | Unsupported | Pre-release; upgrade to `1.1.x` |
 
 ---
 
@@ -26,7 +27,7 @@ Report suspected vulnerabilities privately using either channel:
 
 ### What to Include (Synthetic Data Only)
 
-- Affected package (`@j-tech-sa/airlock`, `@j-tech-sa/airlock-ui`, or `@j-tech-sa/airlock-cli`), version (`1.0.x`), subpath export or CLI subcommand, and Node.js version (`>= 22.18.0`).
+- Affected package (`@j-tech-sa/airlock`, `@j-tech-sa/airlock-ui`, or `@j-tech-sa/airlock-cli`), version (`1.1.x`), subpath export or CLI subcommand, and Node.js version (`>= 22.18.0`).
 - Active profile (`saudi-sme`, `gcc-enterprise`, or `strict-airgap`), door (`Door 1`, `Door 2 Tier A`, `Door 2 Tier B`), and whether optional `@duckdb/node-api` or `@j-tech-sa/decision-llama` was installed.
 - Minimal deterministic reproduction using **100% synthetic and anonymized fixtures** (`0` live customer logs, production hostnames, National IDs, Iqamas, IBANs, phone numbers, ZATCA TINs, credentials, or PII in compliance with **Saudi PDPL Article 29** cross-border residency and masking protections).
 - Expected fail-closed behavior vs. observed behavior, plus impact assessment (policy bypass, SSRF/redirect/DNS rebinding, PII leakage, handle corruption, RBAC escalation, CSP/XSS bypass, loopback escape, or `.jflight` tamper/downgrade).
@@ -52,7 +53,7 @@ Report suspected vulnerabilities privately using either channel:
 
 | Security Control Domain | Enforced Invariants & Implementation Controls | Fail-Closed Error Code(s) |
 | :--- | :--- | :--- |
-| **Door 1 Precedence & Default-OFF** | `AirlockToggleStore` starts with `masterEnabled = false` (`J_AIRLOCK_AIRGAP_LOCK=1` / `strict-airgap` hard lock). Policy denials (`403`) execute strictly before disabled readiness checks (`503`). | `ERR_PRC_EXTERNAL_DENIED`, `ERR_ZATCA_VAT_PRESERVE_EXTERNAL_DENIED`, `ERR_AIRLOCK_EGRESS_DISABLED` |
+| **Door 1 Precedence & Default-OFF** | `AirlockToggleStore` starts with `masterEnabled = false` (`J_AIRLOCK_AIRGAP_LOCK=1` / `strict-airgap` hard lock). Policy denials (`403`, including NDMO data classification ceilings) execute strictly before disabled readiness checks (`503`). | `ERR_PRC_EXTERNAL_DENIED`, `ERR_ZATCA_VAT_PRESERVE_EXTERNAL_DENIED`, `ERR_NDMO_CLASSIFICATION_DENIED`, `ERR_AIRLOCK_EGRESS_DISABLED` |
 | **Pinned-DNS SSRF & Transport Safety** | `validateExternalUrl()`, `assertSafeResolvedIp()`, and `safeExternalFetch()` block userinfo URLs, `3xx` redirects, metadata/private/CGNAT/link-local/NAT64 IPs, reserved ports, and DNS-rebinding shifts. | `ERR_EXTERNAL_URL_INVALID`, `ERR_EXTERNAL_USERINFO_BLOCKED`, `ERR_EXTERNAL_REDIRECT_BLOCKED`, `ERR_EXTERNAL_SSRF_DENIED` |
 | **PDPL Article 29 Masking & RAM Wipe** | `PiiSessionVault` Mode 1 verifies exact placeholder multiset and order; Arm C Crockford Base32 aliases detect `1`-character edits; `7`-surface sweep scans `db`, `db_wal`, `jsonl`, `json`, `stdout`, `stderr`, and `error`; `wipeAirlockSessionRam()` clears vault maps and zeroes owned `Uint8Array` secrets. | `ERR_PII_HANDLE_CORRUPTED`, `ERR_UNKNOWN_PII_REF`, `ERR_PDPL_UNMASKED_PII` |
 | **Budget & Loop Breakers** | `SessionBudgetLedger` (`spend_cap`, `token_cap`, `turn_cap`, `egress_cap`) and `RunawayLoopCircuitBreaker` (`identical_call`, `oscillating`, `retry_storm`) halt traffic with `0.0 B` additional egress. | `ERR_AIRLOCK_BUDGET_EXCEEDED`, `ERR_AIRLOCK_LOOP_TRIPPED` |

@@ -9,6 +9,7 @@ import {
   type ExternalStreamChunk,
   type ExternalToggleSnapshot,
   type ExternalToggleStateUpdate,
+  type NdmoClassificationPolicy,
   type OutboundPrivacyPort,
   type PrivacyScrubMode,
   type PrivacyScrubOptions,
@@ -19,6 +20,7 @@ import {
 import {
   RunawayLoopCircuitBreaker,
   SessionBudgetLedger,
+  assertNdmoEgressPolicy,
   assertNonPrcAirlockTarget,
   assertZatcaVatEgressPolicy,
 } from '../policy/index.js';
@@ -55,6 +57,7 @@ export interface Door1EgressAirlockOptions {
       ) => Promise<PrivacyScrubResult> | PrivacyScrubResult)
     | undefined;
   readonly stackingMode?: 'mode1' | 'mode2' | undefined;
+  readonly ndmoPolicy?: Partial<NdmoClassificationPolicy> | undefined;
   readonly budgetLedger?: SessionBudgetLedger | undefined;
   readonly loopBreaker?: RunawayLoopCircuitBreaker | undefined;
   readonly sigmaEvaluator?: AirlockSigmaEvaluator | undefined;
@@ -72,6 +75,63 @@ export interface Door1EgressAirlock {
   invokeMcpRelay(request: McpRelayInvocationRequest): Promise<McpRelayInvocationResult>;
   getStatus(): ExternalAddonStatusLike;
   close(): Promise<void>;
+}
+
+function enforceMcpRelayNdmo(
+  request: McpRelayInvocationRequest,
+  profile: AirlockProfileId,
+  sigmaEvaluator: AirlockSigmaEvaluator,
+  ndmoPolicy: Partial<NdmoClassificationPolicy> | undefined,
+  defaultClassification: McpRelayInvocationRequest['ndmoClassification'],
+  defaultRetentionDays: number | undefined,
+) {
+  try {
+    return assertNdmoEgressPolicy({
+      classification: request.ndmoClassification ?? defaultClassification,
+      retentionDays: request.retentionDays ?? defaultRetentionDays,
+      boundaryContext: request.boundaryContext ?? 'external_egress',
+      profileId: profile,
+      policy: ndmoPolicy,
+    });
+  } catch (err) {
+    const errObj = err as { code?: string; status?: number } | null;
+    sigmaEvaluator.emit({
+      sessionId: request.sessionId ?? 'airlock-mcp-relay',
+      tenantId: request.tenantId,
+      actorRole: request.callerRole ?? 'user',
+      airlockDoor: 'door1_egress',
+      airlockProfile: profile,
+      externalRuntime: 'mcp_http_sse',
+      toolId: request.toolName,
+      action: 'deny',
+      status: 'failure',
+      errorCode: errObj?.code,
+      httpStatus: errObj?.status,
+      wanEgressBytes: 0,
+    });
+    throw err;
+  }
+}
+
+function buildMcpRelayNdmoUnmapped(ndmoStamp: ReturnType<typeof assertNdmoEgressPolicy>): Record<string, string> {
+  const unmapped: Record<string, string> = {};
+  if (ndmoStamp.classification !== undefined) unmapped['ndmo_classification'] = ndmoStamp.classification;
+  if (ndmoStamp.retentionDays !== undefined) unmapped['ndmo_retention_days'] = String(ndmoStamp.retentionDays);
+  return unmapped;
+}
+
+function buildDefaultRequestFields(
+  options: Door1EgressAirlockOptions | undefined,
+): Partial<OutboundModelInvocationRequest> {
+  const cfg = options?.config;
+  return {
+    allowCloudEscalation: cfg?.allowCloudEscalation ?? false,
+    allowPrivateNetwork: cfg?.allowPrivateNetworkGateway ?? false,
+    allowPublicWan: cfg?.allowPublicWanForLocal ?? false,
+    reservedControlPorts: options?.reservedControlPorts,
+    ...(cfg?.ndmoClassification !== undefined ? { ndmoClassification: cfg.ndmoClassification } : {}),
+    ...(cfg?.retentionDays !== undefined ? { retentionDays: cfg.retentionDays } : {}),
+  };
 }
 
 export function createDoor1EgressAirlock(options?: Door1EgressAirlockOptions): Door1EgressAirlock {
@@ -97,6 +157,10 @@ export function createDoor1EgressAirlock(options?: Door1EgressAirlockOptions): D
   const budgetLedger = options?.budgetLedger ?? new SessionBudgetLedger(options?.config?.budgetCaps);
   const loopBreaker = options?.loopBreaker ?? new RunawayLoopCircuitBreaker();
   const sigmaEvaluator = options?.sigmaEvaluator ?? new AirlockSigmaEvaluator();
+  const effectiveNdmoPolicy = options?.ndmoPolicy ?? options?.config?.ndmoPolicy;
+  const defaultNdmoClassification = options?.config?.ndmoClassification;
+  const defaultRetentionDays = options?.config?.retentionDays;
+  const defaultRequestFields = buildDefaultRequestFields(options);
 
   let cumulativeWanEgressBytes = 0;
 
@@ -111,13 +175,8 @@ export function createDoor1EgressAirlock(options?: Door1EgressAirlockOptions): D
     async invoke(request: OutboundModelInvocationRequest): Promise<InvokeExternalModelResult> {
       const result = await routeLocalFirstWithFailover({
         toggleStore,
-        request: {
-          allowCloudEscalation: options?.config?.allowCloudEscalation ?? false,
-          allowPrivateNetwork: options?.config?.allowPrivateNetworkGateway ?? false,
-          allowPublicWan: options?.config?.allowPublicWanForLocal ?? false,
-          reservedControlPorts: options?.reservedControlPorts,
-          ...request,
-        },
+        request: { ...defaultRequestFields, ...request },
+        ndmoPolicy: effectiveNdmoPolicy,
         privacyStack,
         budgetLedger,
         loopBreaker,
@@ -130,13 +189,8 @@ export function createDoor1EgressAirlock(options?: Door1EgressAirlockOptions): D
     stream(input: StreamExternalModelInput): AsyncIterable<ExternalStreamChunk> {
       return streamActiveExternalModel({
         ...input,
-        request: {
-          allowCloudEscalation: options?.config?.allowCloudEscalation ?? false,
-          allowPrivateNetwork: options?.config?.allowPrivateNetworkGateway ?? false,
-          allowPublicWan: options?.config?.allowPublicWanForLocal ?? false,
-          reservedControlPorts: options?.reservedControlPorts,
-          ...input.request,
-        },
+        request: { ...defaultRequestFields, ...input.request },
+        ndmoPolicy: effectiveNdmoPolicy,
         toggleStore,
         privacyStack,
         budgetLedger,
@@ -146,12 +200,20 @@ export function createDoor1EgressAirlock(options?: Door1EgressAirlockOptions): D
     },
 
     async invokeMcpRelay(request: McpRelayInvocationRequest): Promise<McpRelayInvocationResult> {
-      // Precedence: 403 Non-PRC and 403 ZATCA evaluate BEFORE ERR_AIRLOCK_EGRESS_DISABLED
+      // Precedence: 403 Non-PRC, ZATCA, and NDMO evaluate BEFORE ERR_AIRLOCK_EGRESS_DISABLED
       assertNonPrcAirlockTarget({ url: request.endpoint, provider: 'mcp_http_sse' });
       assertZatcaVatEgressPolicy({
         preserveCorporateZatcaVat: request.preserveCorporateZatcaVat,
         boundaryContext: request.boundaryContext ?? 'external_egress',
       });
+      const ndmoStamp = enforceMcpRelayNdmo(
+        request,
+        profile,
+        sigmaEvaluator,
+        effectiveNdmoPolicy,
+        defaultNdmoClassification,
+        defaultRetentionDays,
+      );
       toggleStore.assertReadyForRuntime('mcp_http_sse');
 
       const scrubbedArgs = request.toolArgs
@@ -171,16 +233,19 @@ export function createDoor1EgressAirlock(options?: Door1EgressAirlockOptions): D
         toolArgs: scrubbedArgs,
       });
       cumulativeWanEgressBytes += res.wanEgressBytes;
+      const relayUnmapped = buildMcpRelayNdmoUnmapped(ndmoStamp);
       sigmaEvaluator.emit({
         sessionId: request.sessionId ?? 'airlock-mcp-relay',
         tenantId: request.tenantId,
         actorRole: request.callerRole ?? 'user',
         airlockDoor: 'door1_egress',
+        airlockProfile: profile,
         externalRuntime: 'mcp_http_sse',
         toolId: request.toolName,
         action: 'allow',
         status: res.ok ? 'success' : 'failure',
         wanEgressBytes: res.wanEgressBytes,
+        ...(Object.keys(relayUnmapped).length > 0 ? { unmapped: relayUnmapped } : {}),
       });
       return res;
     },

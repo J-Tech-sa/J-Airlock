@@ -169,6 +169,7 @@ export interface BuildJFlightOcsfRecordInput {
   readonly reversibilityReceipt: AirlockReversibilityReceiptInput;
   readonly privacyReceipt: JFlightOcsfRecord['privacyReceipt'];
   readonly riskGateReceipt?: JFlightOcsfRecord['riskGateReceipt'] | undefined;
+  readonly ndmoGovernance?: JFlightOcsfRecord['ndmoGovernance'] | undefined;
 }
 
 export function buildJFlightOcsfRecord(input: BuildJFlightOcsfRecordInput): JFlightOcsfRecord {
@@ -189,6 +190,7 @@ export function buildJFlightOcsfRecord(input: BuildJFlightOcsfRecordInput): JFli
     reversibilityReceipt: input.reversibilityReceipt,
     privacyReceipt: input.privacyReceipt,
     ...(input.riskGateReceipt !== undefined ? { riskGateReceipt: input.riskGateReceipt } : {}),
+    ...(input.ndmoGovernance !== undefined ? { ndmoGovernance: input.ndmoGovernance } : {}),
   });
 
   const {

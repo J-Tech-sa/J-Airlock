@@ -9,6 +9,8 @@ import {
   type AirlockReversibilityReceiptInput,
   type AirlockTelemetryEventInput,
   AirlockError,
+  NdmoDataClassificationSchema,
+  NdmoRetentionDaysSchema,
   NonTransactionalReceiptSchema,
   OCSF_AGENT_UNMAPPED_FIELDS,
   type OcsfAgentEvent,
@@ -189,6 +191,21 @@ function validateAndCopyUnmapped(
   return Object.freeze(out);
 }
 
+function resolveCleanUnmapped(input: AirlockTelemetryEventInput): Readonly<Record<string, string>> | undefined {
+  if (input.unmapped === undefined && input.ndmoClassification === undefined && input.retentionDays === undefined) {
+    return undefined;
+  }
+  const merged: Record<string, string> =
+    input.unmapped !== undefined ? { ...validateAndCopyUnmapped(input.unmapped) } : {};
+  if (input.ndmoClassification !== undefined) {
+    merged['ndmo_classification'] = NdmoDataClassificationSchema.parse(input.ndmoClassification);
+  }
+  if (input.retentionDays !== undefined) {
+    merged['ndmo_retention_days'] = String(NdmoRetentionDaysSchema.parse(input.retentionDays));
+  }
+  return Object.freeze(merged);
+}
+
 function validateReversibilityReceipt(
   receipt: AirlockReversibilityReceiptInput,
 ): AirlockReversibilityReceiptInput {
@@ -224,7 +241,7 @@ function buildOcsfAgentEventRecord(input: AirlockTelemetryEventInput): {
       : input.actorRole !== undefined && Object.hasOwn(ROLE_RANKS, input.actorRole)
         ? ROLE_RANKS[input.actorRole]
         : null;
-  const cleanUnmapped = input.unmapped !== undefined ? validateAndCopyUnmapped(input.unmapped) : undefined;
+  const cleanUnmapped = resolveCleanUnmapped(input);
 
   const event: OcsfAgentEvent = Object.freeze({
     event_uid: eventUid,

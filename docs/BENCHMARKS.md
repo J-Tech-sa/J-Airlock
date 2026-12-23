@@ -1,6 +1,6 @@
 # J-Airlock Benchmarks and Honest Boundaries
 
-> **Document:** Empirical Evaluation Summary (`v1.0.0`, Sealed Evaluation Artifacts)
+> **Document:** Empirical Evaluation Summary (`v1.1.0`, Sealed Evaluation Artifacts)
 > **Authority:** J-Tech (Riyadh, Kingdom of Saudi Arabia) · **License:** [Apache-2.0](../LICENSE)
 > **Hardware Envelopes:** CPU (`CUDA_VISIBLE_DEVICES=""`, `Node v22.22.3`, `24` cores, `powersave` governor, `0.0 MiB` VRAM, `0.0 B` WAN) · Single CUDA `sm_120` GPU eval (`NVIDIA RTX PRO 5000`, `CUDA 13.2`, `<= 7,702 MiB` edge `8 GB` SLA)
 > **Companions:** [Architecture](./ARCHITECTURE.md) · [Deployment](./DEPLOYMENT.md) · [Troubleshooting](./TROUBLESHOOTING.md)
@@ -39,6 +39,7 @@ Every figure in this document comes verbatim from sealed evaluation artifacts pr
 - **Single Gated CUDA Evaluation (RiskGate and Copy-Fidelity):** Executed with CUDA-only `llama-server-decisions` (`30,872 B`, `cudaLinked: true`, `vulkanLinked: false`, `GGML_CUDA_DISABLE_GRAPHS=1`, CUDA `13.2`, `sm_120`, driver `595.104.02`, baseline `532 MiB` device VRAM on a `24,463 MiB` `NVIDIA RTX PRO 5000`). Edge VRAM measurements enforce the customer `8 GB` (`<= 7,702 MiB`) ceiling.
 - **Peak Memory Note:** Idle CLI RSS targets `<= 512 MiB`. Door 1 CPU runs measured `116.91–117.18 MiB` RSS. During the combined Door 2 stress harness holding DuckDB (`~93 MB` native addon), `100,000` in-memory OCSF events, SQLite WAL files, and `500,000` sweep strings in one Node process, peak RSS measured `678.03 MiB` (`c0`) and `583.42 MiB` (`c0-7`).
 - **Governor Conservatism:** All CPU latencies reflect the host's default `powersave` governor rather than `performance` mode.
+- **Measured `v1.1.0` Unit and Integration Test Suite:** **`106/106` passing across `19` suites / `25` `.test.ts` files** (`@j-tech-sa/airlock`: `88` [`86` offline + `2` loopback] / `15` suites; `@j-tech-sa/airlock-ui`: `7` / `2` suites; `@j-tech-sa/airlock-cli`: `11` / `2` suites; `0` failed, `0` skipped, `0` cancelled).
 
 ---
 
@@ -227,7 +228,7 @@ Arm C reduced generation latency by **`-41.15%` mean / `-39.98%` p50 / `-40.30%`
 4. **Infeasible `asymmetricRisk` (`feasible = false`, `allowStepUpRate = 1.0`):** Because of `InjecAgent` placeholders and off-topic `BIPIA` directives, Clopper-Pearson `asymmetricRisk` (`maxFalseAllowRate = 0.05`) stays `Infinity`, routing non-Layer-0 benign rows to human `stepUp`.
 5. **Anti-Dilution `SAC@5%` Ceiling & `SAC@1% = null`:** Pooled LTT (`0.94`) would let `Layer-0` rows mask neural risk, so anti-dilution LTT certifies the deterministic ceiling (`0.999`: `164/540` `test`, `101/340` `ood`), accepting zero non-Layer-0 rows autonomously on this mix.
 6. **Diagnostic All-OOD vs All-Test (`0.467952`):** Pooled `340` `ood` vs `540` `test` mixes `66` identical-template `gcc_synthetic_apache2` benign rows into `ood`. `novelAttacksVsBenignTest` (`0.971737`) isolates novel-attack separation.
-7. **Cloud No-Logprob ECE & Deferred Cloud Copy-Fidelity:** Uncalibrated cloud APIs without token logprobs show higher calibration error (`0.133–0.147` reference in J-Decision benchmarks). Live cloud Arm A vs Arm C fidelity requires explicit operator staging ([Deployment §7](./DEPLOYMENT.md#7-authorized-live-cloud-staging-verification-checklist)).
+7. **Cloud No-Logprob ECE & Deferred Cloud Copy-Fidelity:** Uncalibrated cloud APIs without token logprobs show higher calibration error (`0.133–0.147` reference in J-Decision benchmarks). Live cloud Arm A vs Arm C fidelity requires explicit operator staging ([Deployment §8](./DEPLOYMENT.md#8-authorized-live-cloud-staging-verification-checklist)).
 8. **Model-Class Roles:** `J-Decision-4B Q4_0` is a `42/42`-layer LoRA classifier (`0` RiskGate output tokens), not a free-form generator. `gemma-4-E4B_q4_0-it.gguf` served the JSON-judge baseline and Part B copy-fidelity probe.
 9. **Statutory Boundary:** Technical controls uphold **PDPL Article 29** residency/masking and **ZATCA Phase-2 Tags `1..9`** `structuralPreCheckOnly: true` validation, not live ZATCA portal clearance or formal legal DPIA sign-off.
 10. **`ood-index.json` IEEE-754 Float Substrings:** Raw text scanning of `ood-index.json` hits `17` IEEE-754 numeric float substrings matching `/3[0-9]{13}3/g` (including `1.385218307880473`), while string-leaf scanning across all `85` string leaves shows **`0` PII hits**.

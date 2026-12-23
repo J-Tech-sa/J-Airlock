@@ -27,7 +27,9 @@ import {
 } from '../recorder/flight-recorder.js';
 import { assertZeroRawPiiInRecord } from '../recorder/telemetry-sink.js';
 import { createZeroPiiPipeline, type ZeroPiiPipeline } from '../recorder/zero-pii-pipeline.js';
+import type { NdmoDataClassification } from '../schema/index.js';
 import { verifySovereignProofPack, type AuditVerifyResult, type GateReceiptBundleEntry } from './audit-verify.js';
+import { mergeNdmoOcsfAttrs, resolveNdmoProofPackMetadata } from './ndmo-proof-pack.js';
 import { stageProofPackAssets } from './proof-pack-css.js';
 import {
   renderProofPackHtml,
@@ -67,6 +69,7 @@ export interface GenerateSovereignProofPackOptions {
   readonly gateDecisions?: readonly GateReceiptBundleEntry[] | undefined;
   readonly recorder?: JFlightRecorder | undefined;
   readonly mlDsa65Seed?: Uint8Array | undefined;
+  readonly ndmoClassification?: NdmoDataClassification | undefined; readonly retentionDays?: number | undefined;
 }
 
 export interface SovereignProofPackResult {
@@ -202,6 +205,7 @@ async function writePackBundle(
     anchorManifest: renderInput.anchorManifest,
     ocsfSample: scrubbedOcsf,
     records: renderInput.rows,
+    ...(renderInput.ndmoGovernance !== undefined ? { ndmoGovernance: renderInput.ndmoGovernance } : {}),
   };
   assertZeroRawPiiInRecord(summaryJsonObj, { includeCorporateTin: true }, 'summary.json');
   assertZeroRawPiiInRecord(gateDecisions, { includeCorporateTin: true }, 'gate-receipts.json');
@@ -265,7 +269,8 @@ export async function generateSovereignProofPack(
       amount_sar_halalas: 410000, wan_egress_bytes: 0, pii_raw_blocked_count: 1, error_code: 'ERR_ZATCA_VAT_PRESERVE_EXTERNAL_DENIED',
       unmapped_attrs: { zatca_vat_preserve_requested: 'true', flight_sig_alg: 'ed25519+ml-dsa-65', flight_integrity_status: 'verified' },
     };
-    const scrubbedOcsf = pipeline.scrubRecord(options.ocsfSample ?? defaultOcsf, 'ocsfSample');
+    const ndmoGovernance = resolveNdmoProofPackMetadata(options.ndmoClassification, options.retentionDays);
+    const scrubbedOcsf = pipeline.scrubRecord(mergeNdmoOcsfAttrs(options.ocsfSample ?? defaultOcsf, ndmoGovernance), 'ocsfSample');
     const verifiedCount = options.verifiedCount ?? 24;
     const stepUpCount = options.stepUpCount ?? 3;
     const blockedCount = options.blockedCount ?? 1;
@@ -275,6 +280,7 @@ export async function generateSovereignProofPack(
       verifiedCount, stepUpCount, blockedCount,
       publicKeyBytes: ML_DSA_65_PUBLIC_KEY_BYTES, signatureBytes: ML_DSA_65_SIGNATURE_BYTES,
       anchorManifest, ocsfSampleJson: JSON.stringify(scrubbedOcsf, null, 2), rows: cleanRows,
+      ...(ndmoGovernance !== undefined ? { ndmoGovernance } : {}),
     };
     const files = await writePackBundle(
       outputDir, jflightDir, keysDir, auditJsonlPath, renderInput, scrubbedOcsf,

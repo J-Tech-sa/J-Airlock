@@ -1,8 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { ExternalStreamChunk } from '../schema/index.js';
-import type { RunawayLoopCircuitBreaker, SessionBudgetLedger } from '../policy/index.js';
+import {
+  normalizeExternalRuntimeId,
+  type ExternalStreamChunk,
+  type NdmoClassificationPolicy,
+} from '../schema/index.js';
+import {
+  assertNdmoEgressPolicy,
+  type RunawayLoopCircuitBreaker,
+  type SessionBudgetLedger,
+} from '../policy/index.js';
 import type { AirlockSigmaEvaluator } from '../recorder/index.js';
 import { routeLocalFirstWithFailover } from './router.js';
+import { emitEgressTelemetry } from './router-helpers.js';
 import type { AirlockToggleStore } from './toggle-store.js';
 import type {
   OutboundChatMessage,
@@ -14,6 +23,7 @@ import type {
 export interface StreamActiveExternalModelOptions extends StreamExternalModelInput {
   readonly toggleStore: AirlockToggleStore;
   readonly privacyStack: StackedPrivacyHandle;
+  readonly ndmoPolicy?: Partial<NdmoClassificationPolicy> | undefined;
   readonly budgetLedger?: SessionBudgetLedger | undefined;
   readonly loopBreaker?: RunawayLoopCircuitBreaker | undefined;
   readonly sigmaEvaluator?: AirlockSigmaEvaluator | undefined;
@@ -68,12 +78,48 @@ async function executeBufferedToolCallsInRam(
   return toolMessages;
 }
 
+function assertStreamNdmoPolicy(
+  baseReq: OutboundModelInvocationRequest,
+  toggleStore: AirlockToggleStore,
+  sigmaEvaluator: AirlockSigmaEvaluator | undefined,
+  ndmoPolicy: Partial<NdmoClassificationPolicy> | undefined,
+): OutboundModelInvocationRequest {
+  const requestedRuntime = baseReq.runtime ? normalizeExternalRuntimeId(baseReq.runtime) : null;
+  try {
+    // Precedence invariant: 403 NDMO fires BEFORE vault minting/scrubbing and BEFORE 503
+    const ndmoStamp = assertNdmoEgressPolicy({
+      classification: baseReq.ndmoClassification,
+      retentionDays: baseReq.retentionDays,
+      boundaryContext: baseReq.boundaryContext ?? 'external_egress',
+      profileId: toggleStore.getProfile(),
+      policy: ndmoPolicy,
+    });
+    return ndmoStamp.retentionDays !== undefined && baseReq.retentionDays === undefined
+      ? { ...baseReq, retentionDays: ndmoStamp.retentionDays }
+      : baseReq;
+  } catch (err) {
+    emitEgressTelemetry(sigmaEvaluator, {
+      req: baseReq,
+      toggleStore,
+      runtime: requestedRuntime ?? 'openai',
+      model: baseReq.model ?? 'unknown',
+      action: 'deny',
+      status: 'failure',
+      err,
+      wanEgressBytes: 0,
+      escalationKind: 'none',
+    });
+    throw err;
+  }
+}
+
 export async function* streamActiveExternalModel(
   options: StreamActiveExternalModelOptions,
 ): AsyncGenerator<ExternalStreamChunk, void, void> {
   const { toggleStore, privacyStack, budgetLedger, loopBreaker, sigmaEvaluator } = options;
   const maxTurns = options.maxToolTurns ?? 4;
   const baseReq = options.request;
+  const stampedReq = assertStreamNdmoPolicy(baseReq, toggleStore, sigmaEvaluator, options.ndmoPolicy);
 
   const toolArgsBuffer = new Map<string, BufferedToolCall>();
   const initialMessages: OutboundChatMessage[] = baseReq.messages
@@ -108,7 +154,7 @@ export async function* streamActiveExternalModel(
     for (let turn = 0; turn < maxTurns; turn++) {
       toolArgsBuffer.clear();
       const turnReq: OutboundModelInvocationRequest = {
-        ...baseReq,
+        ...stampedReq,
         stream: true,
         prompt: undefined,
         systemPrompt: scrubbedSystem,
@@ -118,7 +164,8 @@ export async function* streamActiveExternalModel(
         toggleStore,
         request: turnReq,
         localTrunkFn: options.localTrunkFn,
-        allowCloudEscalation: baseReq.allowCloudEscalation,
+        allowCloudEscalation: stampedReq.allowCloudEscalation,
+        ndmoPolicy: options.ndmoPolicy,
         privacyStack: undefined,
         budgetLedger,
         loopBreaker,

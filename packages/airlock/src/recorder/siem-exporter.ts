@@ -62,6 +62,10 @@ export interface CompiledAirlockSiemRule {
   readonly ocsfClassUid: number;
   readonly errors: readonly string[];
   readonly warnings: readonly RegexCompatibilityIssue[];
+  readonly sourceSha256?: string | undefined;
+  readonly level?: string | undefined;
+  readonly tags?: readonly string[] | undefined;
+  readonly schemaProfileId?: string | undefined;
 }
 
 export interface AirlockSiemDialectSummary {
@@ -103,6 +107,21 @@ function isCoreDialect(dialect: AirlockSiemDialect): dialect is CoreSigmaDialect
   return dialect === 'sqlite' || dialect === 'duckdb' || dialect === 'opensearch_dsl';
 }
 
+function extractSigmaProvenance(compiled: {
+  readonly sourceSha256?: string | undefined;
+  readonly level?: string | undefined;
+  readonly tags?: readonly string[] | undefined;
+  readonly schemaProfileId?: string | undefined;
+}) {
+  const sha = typeof compiled.sourceSha256 === 'string' && /^[0-9a-f]{64}$/.test(compiled.sourceSha256) ? compiled.sourceSha256 : undefined;
+  return {
+    ...(sha !== undefined ? { sourceSha256: sha } : {}),
+    ...(typeof compiled.level === 'string' && compiled.level.length > 0 ? { level: compiled.level } : {}),
+    ...(Array.isArray(compiled.tags) ? { tags: Object.freeze([...compiled.tags]) } : {}),
+    ...(typeof compiled.schemaProfileId === 'string' && compiled.schemaProfileId.length > 0 ? { schemaProfileId: compiled.schemaProfileId } : {}),
+  };
+}
+
 function compileRuleForDialect(
   rule: AirlockSigmaRuleEntry,
   dialect: AirlockSiemDialect,
@@ -135,6 +154,7 @@ function compileRuleForDialect(
       ocsfClassUid: compiled.ocsfClassUid,
       errors: Object.freeze([...compiled.errors]),
       warnings: Object.freeze([...warnings]),
+      ...extractSigmaProvenance(compiled),
     });
   }
 
@@ -155,6 +175,7 @@ function compileRuleForDialect(
     ocsfClassUid: compiled.logsource.ocsfClassUid,
     errors: Object.freeze([...compiled.errors]),
     warnings: Object.freeze([]),
+    ...extractSigmaProvenance(compiled),
   });
 }
 
@@ -287,6 +308,10 @@ const CompiledRuleOutputSchema = z.object({
   ocsfClassUid: z.number().int(),
   errors: z.array(z.string()),
   warnings: z.array(z.unknown()),
+  sourceSha256: z.string().regex(/^[0-9a-f]{64}$/).optional(),
+  level: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  schemaProfileId: z.string().optional(),
 });
 
 const ExportSiemPackOutputSchema = z.object({
@@ -333,11 +358,12 @@ export function createExportSiemPackTool(): ToolDefinition<
         data: {
           ...pack,
           dialects: [...pack.dialects],
-          entries: pack.entries.map((e) => ({
+          entries: pack.entries.map(({ tags, ...e }) => ({
             ...e,
             referencedFields: [...e.referencedFields],
             errors: [...e.errors],
             warnings: [...e.warnings],
+            ...(tags !== undefined ? { tags: [...tags] } : {}),
           })),
           byDialect: { ...pack.byDialect },
         },

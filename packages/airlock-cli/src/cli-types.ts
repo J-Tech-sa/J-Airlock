@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { DuckDbNodeApiModuleLike } from '@j-tech-sa/sigma/duckdb';
-import type { AirlockProfileId, Role } from '@j-tech-sa/airlock/schema';
+import type { AirlockProfileId, NdmoDataClassification, Role } from '@j-tech-sa/airlock/schema';
 
-export const CLI_VERSION = '1.0.0';
+export const CLI_VERSION = '1.1.0';
 
 export interface CliRunResult {
   readonly exitCode: number;
@@ -64,6 +64,8 @@ export type ParsedCliCommand =
       readonly profileId: AirlockProfileId;
       readonly reportId?: string | undefined;
       readonly windowUtc?: string | undefined;
+      readonly ndmoClassification?: NdmoDataClassification | undefined;
+      readonly retentionDays?: number | undefined;
       readonly json: boolean;
     }
   | {
@@ -124,7 +126,7 @@ export function formatCliHelp(): string {
     '  demo         [--json] [--ui] [--profile <id>] [--out <dir>] [--host <h>] [--port <n>]',
     '  doctor       [--json] [--strict] [--host <h>]',
     '  wrap-openapi <spec> [--out <dir>] [--profile <id>] [--json]',
-    '  report       [--out <dir>] [--profile <id>] [--report-id <id>] [--window <utc>] [--json]',
+    '  report       [--out <dir>] [--profile <id>] [--report-id <id>] [--window <utc>] [--ndmo-classification <tier>] [--retention-days <days>] [--json]',
     '  audit-verify <dir> [--json]',
     '  export-siem  [--dialect <id|all>] [--out <dir>] [--json]',
     '  replay       [--input <jsonl>] [--memory-limit <lim>] [--json]',

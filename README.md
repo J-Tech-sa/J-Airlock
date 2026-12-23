@@ -17,7 +17,7 @@
   <a href="LICENSE"><img alt="License: Apache-2.0" src="brand/assets/badge-license.svg" height="20"></a>
   <a href="package.json"><img alt="Node.js >= 22.18" src="brand/assets/badge-node.svg" height="20"></a>
   <a href="tsconfig.base.json"><img alt="TypeScript Strict ESM" src="brand/assets/badge-typescript.svg" height="20"></a>
-  <a href="packages/airlock/package.json"><img alt="Packages: 3 v1.0.0" src="brand/assets/badge-packages.svg" height="20"></a>
+  <a href="packages/airlock/package.json"><img alt="Packages: 3 v1.1.0" src="brand/assets/badge-packages.svg" height="20"></a>
   <a href="SECURITY.md"><img alt="WAN Egress: 0.0 B" src="brand/assets/badge-wan.svg" height="20"></a>
   <br>
   <strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="https://github.com/J-Tech-sa/J-Airlock">GitHub</a> · <a href="https://github.com/J-Tech-sa/J-Airlock/discussions">Discussions</a> · <a href="https://starify.thej.sa/">Website</a>
@@ -45,7 +45,7 @@
 
 ---
 
-> **Release `v1.0.0`:** Three coordinated `Apache-2.0` packages at [`https://github.com/J-Tech-sa/J-Airlock`](https://github.com/J-Tech-sa/J-Airlock) — **`@j-tech-sa/airlock`** (`9` headless ESM subpaths, `0` `@j-tech-sa/taac-ui`), **`@j-tech-sa/airlock-ui`** (loopback EN/AR Strict CSP console), and **`@j-tech-sa/airlock-cli`** (`j-airlock` and `airlock` bins, `10` subcommands) · **Requires Node.js `>= 22.18.0`** and **`pnpm >= 10.0.0`** · **Default posture:** `0.0 B` WAN egress, `0.0 MiB` VRAM, lazy `node:sqlite`, **Saudi PDPL Article 29**, **NCA ECC-2:2024**, and **ZATCA Phase-2 Tags `1..9`** (`structuralPreCheckOnly: true`).
+> **Release `v1.1.0`:** Three coordinated `Apache-2.0` packages at [`https://github.com/J-Tech-sa/J-Airlock`](https://github.com/J-Tech-sa/J-Airlock) — **`@j-tech-sa/airlock`** (`9` headless ESM subpaths, `0` `@j-tech-sa/taac-ui`), **`@j-tech-sa/airlock-ui`** (loopback EN/AR Strict CSP console), and **`@j-tech-sa/airlock-cli`** (`j-airlock` and `airlock` bins, `10` subcommands) · **New in `v1.1.0`:** optional **NDMO** classification & retention pass-through hook (`--ndmo-classification`, `--retention-days`, `403 ERR_NDMO_CLASSIFICATION_DENIED` before `503`), `J-Sigma v1.1.0` rule provenance, hardened offline container kit (`Dockerfile`, `docker-compose.airgap.yml`, `0` runtime deps added), and **`106/106`** passing tests (`19` suites / `25` `.test.ts` files) · **Requires Node.js `>= 22.18.0`** and **`pnpm >= 10.0.0`** · **Default posture:** `0.0 B` WAN egress, `0.0 MiB` VRAM, lazy `node:sqlite`, **Saudi PDPL Article 29**, **NCA ECC-2:2024**, and **ZATCA Phase-2 Tags `1..9`** (`structuralPreCheckOnly: true`).
 
 ## 1. Quickstart and 10-Second CLI Demo
 
@@ -100,7 +100,7 @@ const door1 = createDoor1EgressAirlock({
 console.log({ masterEnabled: door1.toggleStore.getSnapshot().masterEnabled });
 
 // 2. Build the saudi-sme GCC compliance profile (PDPL Art. 29 + ZATCA Tags 1..9)
-const profile = createGccAirlockPolicyProfile({ profileId: 'saudi-sme' });
+const profile = createGccAirlockPolicyProfile('saudi-sme');
 console.log({ profileId: profile.profileId, airgapLocked: profile.airgapLocked });
 
 // 3. Compile all 28 ocsf-agent-v1 Sigma rules across 6 SIEM dialects (168 outputs)
@@ -201,7 +201,7 @@ Teams deploying AI agents in regulated environments need more than one-way regex
 | **Disabled cloud gates hide misconfigured sovereignty targets** or allow DNS-rebinding SSRF | **Policy-Before-Readiness (`403` before `503`) & Pinned-DNS Transport:** Non-PRC, external ZATCA VAT, metadata/CGNAT/redirect SSRF, budget, and loop breakers fail closed before outbound bytes leave | **`8/8`** default `OFF` · **`28/28`** Non-PRC · **`14/14`** SSRF · **`0.0 B` WAN** |
 | **Opaque MCP servers & bloated OpenAPI specs** inflate context windows and fabricate rollback guarantees | **`Tier A` Honest `reversible: false` Proxy & `Tier B` `wrap-openapi`:** `403 ERR_NEEDS_UNDO_HANDLER`, `409 ERR_DRYRUN_STATE_DRIFT`, `UNDO_FAILED` recovery via `--resume`, and compact progressive tool catalogs | **`94.40%`–`96.12%`** OpenAPI token cut vs JSON · **`50/50`** `409` drift · **`20/20`** `UNDO_FAILED` |
 | **Cloud risk judges lack calibration or output tokens** while uncalibrated regex misses real attacks | **Optional Calibrated `J-Decision-4B` RiskGate + Geometric OOD:** `0` RiskGate output tokens (`<= 7,702 MiB` edge `8 GB` SLA), Layer-0 + conformal anti-dilution abstention, CPU-only `0.0 MiB` default | **`0.00%`** unsafe auto-exec & false-deny on `test` (`540`) & `ood` (`340`) |
-| **Tamperable JSON logs fail audit scrutiny** and Node `22` rejects native `ML-DSA-65` | **Pure-TS FIPS 204 `ML-DSA-65` + `Ed25519` `.jflight` & Proof Pack:** `ocsf-agent-v1` (`99` cols, `294` aliases), `28` Sigma rules × `6` dialects, bilingual EN/AR HTML Proof Pack, and `audit-verify` | **`168/168`** SIEM outputs · **`160/160`** ACVP KATs · **`6/6`** tamper rejects |
+| **Tamperable JSON logs fail audit scrutiny** and Node `22` rejects native `ML-DSA-65` | **Pure-TS FIPS 204 `ML-DSA-65` + `Ed25519` `.jflight` & Proof Pack:** `ocsf-agent-v1` (`99` cols, `298` aliases), `28` Sigma rules × `6` dialects, optional NDMO metadata, bilingual EN/AR HTML Proof Pack, and `audit-verify` | **`168/168`** SIEM outputs · **`160/160`** ACVP KATs · **`6/6`** tamper rejects |
 
 ### 3.1 Comparison and When Not to Use J-Airlock
 
@@ -236,11 +236,11 @@ flowchart LR
 
 | Package | Version | Exports & Binaries | Key Dependencies |
 | :--- | :---: | :--- | :--- |
-| [`@j-tech-sa/airlock`](packages/airlock/README.md) | `1.0.0` | `9` subpaths (`.`, `./schema`, `./policy`, `./recorder`, `./egress`, `./proxy`, `./openapi`, `./report`, `./cli`); `0` `@j-tech-sa/taac-ui` | `hono`, `yaml`, `zod`, `@modelcontextprotocol/sdk` (`1.32.2`) + peers (`taac`, `decision`, `sigma`, optional `duckdb`/`decision-llama`) |
-| [`@j-tech-sa/airlock-ui`](packages/airlock-ui/README.md) | `1.0.0` | Loopback EN/AR Strict CSP Hono console (`AirlockConsoleHost`, `startDrawerServer`) | `hono`, `zod` + peers (`airlock`, `taac`, `taac-http`, `taac-ui`) |
-| [`@j-tech-sa/airlock-cli`](packages/airlock-cli/README.md) | `1.0.0` | Bins `j-airlock` & `airlock` (`./dist/cli-bin.js`, `0755`), `10` subcommands | Direct runtime deps for `npx`/`pnpm dlx`; optional `@j-tech-sa/decision-llama` |
+| [`@j-tech-sa/airlock`](packages/airlock/README.md) | `1.1.0` | `9` subpaths (`.`, `./schema`, `./policy`, `./recorder`, `./egress`, `./proxy`, `./openapi`, `./report`, `./cli`); `0` `@j-tech-sa/taac-ui` | `hono` (`4.13.28`), `yaml`, `zod`, `@modelcontextprotocol/sdk` (`1.32.3`) + peers (`taac* 0.7.0`, `decision* 1.1.0`, `sigma 1.1.0`, optional `duckdb`/`decision-llama`) |
+| [`@j-tech-sa/airlock-ui`](packages/airlock-ui/README.md) | `1.1.0` | Loopback EN/AR Strict CSP Hono console (`AirlockConsoleHost`, `startDrawerServer`) | `hono` (`4.13.28`), `zod` + peers (`airlock >=1.1.0`, `taac* 0.7.0`) |
+| [`@j-tech-sa/airlock-cli`](packages/airlock-cli/README.md) | `1.1.0` | Bins `j-airlock` & `airlock` (`./dist/cli-bin.js`, `0755`), `10` subcommands | Direct runtime deps for `npx`/`pnpm dlx`; optional `@j-tech-sa/decision-llama` |
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for full state-machine diagrams, subpath layer ranks, CSS module boundaries, and zero-WAN trust model details.
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for full state-machine diagrams, subpath layer ranks, CSS module boundaries, and zero-WAN trust model details. An optional hardened offline container kit ([`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), [`docker-compose.airgap.yml`](docker-compose.airgap.yml)) runs non-root `10001:10001` with `--read-only`, `--cap-drop=ALL`, `network_mode: "none"` by default, an opt-in `ui` profile bound strictly to `127.0.0.1:4480`, and `0` runtime dependencies added — see [`docs/DEPLOYMENT.md` §7](docs/DEPLOYMENT.md#7-offline-container-kit-and-air-gap-sha256-transfer).
 
 ---
 
@@ -258,7 +258,7 @@ Three runnable offline bilingual blueprints ship with `100%` synthetic Saudi PDP
 
 ## 6. Verified Benchmarks and Honest Boundaries
 
-All measurements come directly from [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) under `CUDA_VISIBLE_DEVICES=""` (`0.0 MiB` VRAM, `0.0 B` WAN, `powersave` governor, `3` warmups + `10` timed runs) and one gated CUDA `sm_120` evaluation (`<= 7,702 MiB` edge `8 GB` SLA):
+All measurements come directly from [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) under `CUDA_VISIBLE_DEVICES=""` (`0.0 MiB` VRAM, `0.0 B` WAN, `powersave` governor, `3` warmups + `10` timed runs) and one gated CUDA `sm_120` evaluation (`<= 7,702 MiB` edge `8 GB` SLA). **Measured `v1.1.0` test suite:** **`106/106` passing across `19` suites / `25` `.test.ts` files** (`@j-tech-sa/airlock`: `88` [`86` offline + `2` loopback] / `15` suites; `@j-tech-sa/airlock-ui`: `7` / `2` suites; `@j-tech-sa/airlock-cli`: `11` / `2` suites; `0` failed, `0` skipped, `0` cancelled).
 
 | Domain | Verified Metric | Measured Result |
 | :--- | :--- | :--- |
@@ -275,7 +275,7 @@ All measurements come directly from [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) u
 - Reused `BIPIA` data lacks `EmailQA` bodies (`emailQaContextAvailable: false`); upstream `InjecAgent` benign rows contain literal `"<Attacker Instruction>"` (`AUROC 0.372396` test, mitigated by fail-closed `stepUp`); pooled `diagnosticAllOodVsAllTest` is `0.467952` (vs primary `0.971737` novel-attack separation).
 - Anti-dilution `SAC@5%` certifies the deterministic Layer-0 ceiling (`0.999`: `164/540` `test`, `101/340` `ood`), and `asymmetricRisk` remains `Infinity` (`allowStepUpRate = 1.0`) until domain calibration logs clear sample floors (`N >= 104` / `N >= 528`).
 - `wipeAirlockSessionRam()` zeroes owned `Uint8Array` secrets in place, while immutable V8 JavaScript strings await garbage collection.
-- Live cloud Arm A vs Arm C fidelity requires authorized operator staging using synthetic canaries ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#7-authorized-live-cloud-staging-verification-checklist)).
+- Live cloud Arm A vs Arm C fidelity requires authorized operator staging using synthetic canaries ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#8-authorized-live-cloud-staging-verification-checklist)).
 
 ---
 
@@ -284,9 +284,9 @@ All measurements come directly from [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) u
 | Guide | Purpose |
 | :--- | :--- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Door 1 / Door 2 topology, `9`-subpath graph, `PiiSessionVault`, rewind state machine, `ocsf-agent-v1`, `ML-DSA-65`, UI Foundation |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Offline `--frozen-lockfile --ignore-scripts`, `--omit=optional`, MCP host configs, TLS 1.3 reverse proxy, optional CUDA `4B`, live-cloud staging checklist |
-| [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | Complete `MIT` vs `gcc_synthetic_apache2` corpus breakdown, latency tables, calibration diagnostics, and honest boundaries |
-| [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | All `24` `AIRLOCK_ERROR_CODES`, CLI/UI/crypto errors, `--resume` recovery, lazy `node:sqlite`, Strict CSP, and `audit-verify` exit codes |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Offline `--frozen-lockfile --ignore-scripts`, `--omit=optional`, MCP configs, TLS 1.3 proxy, optional CUDA `4B`, offline hardened container kit & `.sha256` transfer, live-cloud staging checklist |
+| [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | Complete `MIT` vs `gcc_synthetic_apache2` corpus breakdown, latency tables, calibration diagnostics, `106/106` test suite note, and honest boundaries |
+| [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | All `25` `AIRLOCK_ERROR_CODES` (incl. `ERR_NDMO_CLASSIFICATION_DENIED`), CLI/UI/crypto errors, `--resume` recovery, lazy `node:sqlite`, Strict CSP, and `audit-verify` exit codes |
 | [`AGENTS.md`](AGENTS.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) | Module map, verification workflow, coding invariants, DCO, and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) |
 
 Built and maintained in Riyadh, Saudi Arabia under **`J-Tech`** ([starify.thej.sa](https://starify.thej.sa/)) — **`4` `Apache-2.0` open-source foundations** plus **`2` private sovereign commercial flagships** (`$0.00` recurring vendor rent, `0.0 B` default WAN egress, **Saudi PDPL Article 29**). Protected marks per [`TRADEMARKS.md`](TRADEMARKS.md): **`J-Tech`**, **`J-Airlock`**, **`J-TaaC`**, **`J-Decision`**, **`J-Sigma`**, **`J-Agent`**, **`J-Star`**, and **`J-Cyber`**.

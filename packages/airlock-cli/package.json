@@ -1,6 +1,6 @@
 {
   "name": "@j-tech-sa/airlock-cli",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "J-Airlock CLI — 1-command sovereign AI operations airlock (stdio MCP proxy, demo, doctor, wrap-openapi, SIEM export, DuckDB replay, rewind, Proof Pack, loopback console)",
   "author": "J-Tech (Saudi Arabia)",
   "license": "Apache-2.0",

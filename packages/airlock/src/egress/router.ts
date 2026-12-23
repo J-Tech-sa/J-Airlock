@@ -7,10 +7,13 @@ import {
   AirlockLoopTrippedError,
   normalizeExternalRuntimeId,
   type CanonicalExternalRuntimeId,
+  type NdmoClassificationPolicy,
 } from '../schema/index.js';
 import {
+  assertNdmoEgressPolicy,
   assertNonPrcAirlockTarget,
   assertZatcaVatEgressPolicy,
+  type ResolvedNdmoStamp,
   type RunawayLoopCircuitBreaker,
   type SessionBudgetLedger,
 } from '../policy/index.js';
@@ -154,6 +157,7 @@ export interface RouteLocalFirstOptions {
     | ((req: OutboundModelInvocationRequest) => Promise<InvokeExternalModelResult>)
     | undefined;
   readonly allowCloudEscalation?: boolean | undefined;
+  readonly ndmoPolicy?: Partial<NdmoClassificationPolicy> | undefined;
   readonly privacyStack?: StackedPrivacyHandle | undefined;
   readonly budgetLedger?: SessionBudgetLedger | undefined;
   readonly loopBreaker?: RunawayLoopCircuitBreaker | undefined;
@@ -165,7 +169,8 @@ function assertPreRoutePolicy(
   requestedRuntime: CanonicalExternalRuntimeId | null,
   toggleStore: AirlockToggleStore,
   sigmaEvaluator: AirlockSigmaEvaluator | undefined,
-): void {
+  ndmoPolicy: Partial<NdmoClassificationPolicy> | undefined,
+): ResolvedNdmoStamp {
   try {
     assertNonPrcAirlockTarget({
       url: rawReq.baseUrl,
@@ -175,6 +180,13 @@ function assertPreRoutePolicy(
     assertZatcaVatEgressPolicy({
       preserveCorporateZatcaVat: rawReq.preserveCorporateZatcaVat,
       boundaryContext: rawReq.boundaryContext ?? 'external_egress',
+    });
+    return assertNdmoEgressPolicy({
+      classification: rawReq.ndmoClassification,
+      retentionDays: rawReq.retentionDays,
+      boundaryContext: rawReq.boundaryContext ?? 'external_egress',
+      profileId: toggleStore.getProfile(),
+      policy: ndmoPolicy,
     });
   } catch (err) {
     emitEgressTelemetry(sigmaEvaluator, {
@@ -206,10 +218,14 @@ export async function routeLocalFirstWithFailover(
     );
   }
 
-  // Precedence invariant: 403 Non-PRC and 403 ZATCA evaluate BEFORE ERR_AIRLOCK_EGRESS_DISABLED
-  assertPreRoutePolicy(rawReq, requestedRuntime, toggleStore, sigmaEvaluator);
+  // Precedence invariant: 403 Non-PRC, ZATCA, and NDMO evaluate BEFORE ERR_AIRLOCK_EGRESS_DISABLED
+  const ndmoStamp = assertPreRoutePolicy(rawReq, requestedRuntime, toggleStore, sigmaEvaluator, options.ndmoPolicy);
+  const stampedRawReq: OutboundModelInvocationRequest =
+    ndmoStamp.retentionDays !== undefined && rawReq.retentionDays === undefined
+      ? { ...rawReq, retentionDays: ndmoStamp.retentionDays }
+      : rawReq;
 
-  const req = await scrubRequestBeforeRouting(rawReq, privacyStack);
+  const req = await scrubRequestBeforeRouting(stampedRawReq, privacyStack);
   const allowCloud = options.allowCloudEscalation ?? req.allowCloudEscalation ?? false;
 
   if (requestedRuntime && req.allowFailover === false) {

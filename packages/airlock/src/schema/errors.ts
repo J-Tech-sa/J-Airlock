@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { NdmoDataClassification } from './config.js';
 
 export const AIRLOCK_ERROR_CODES = Object.freeze({
   EGRESS_DISABLED: 'ERR_AIRLOCK_EGRESS_DISABLED',
@@ -25,6 +26,7 @@ export const AIRLOCK_ERROR_CODES = Object.freeze({
   RBAC_DENIED: 'ERR_RBAC_DENIED',
   ABORTED: 'ERR_ABORTED',
   UNDO_RESUME_CONFLICT: 'ERR_UNDO_RESUME_CONFLICT',
+  NDMO_CLASSIFICATION_DENIED: 'ERR_NDMO_CLASSIFICATION_DENIED',
 } as const);
 
 export type AirlockErrorCode = (typeof AIRLOCK_ERROR_CODES)[keyof typeof AIRLOCK_ERROR_CODES];
@@ -215,5 +217,31 @@ export class UndoResumeConflictError extends AirlockError {
       status: 409,
       details: { wanEgressBytes: 0, ...(details ?? {}) },
     });
+  }
+}
+
+export class NdmoClassificationDeniedError extends AirlockError {
+  readonly classification: NdmoDataClassification | 'unlabeled';
+  readonly maxAllowedExternalClassification: NdmoDataClassification;
+
+  constructor(
+    message: string,
+    classification: NdmoDataClassification | 'unlabeled',
+    maxAllowedExternalClassification: NdmoDataClassification,
+    details?: Readonly<Record<string, unknown>>,
+  ) {
+    super(AIRLOCK_ERROR_CODES.NDMO_CLASSIFICATION_DENIED, message, {
+      status: 403,
+      details: {
+        classification,
+        maxAllowedExternalClassification,
+        retentionDays: details?.['retentionDays'],
+        boundaryContext: details?.['boundaryContext'] ?? 'external_egress',
+        wanEgressBytes: 0,
+        ...(details ?? {}),
+      },
+    });
+    this.classification = classification;
+    this.maxAllowedExternalClassification = maxAllowedExternalClassification;
   }
 }

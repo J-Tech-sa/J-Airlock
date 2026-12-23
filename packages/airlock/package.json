@@ -1,6 +1,6 @@
 {
   "name": "@j-tech-sa/airlock",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "J-Airlock — Sovereign Bidirectional AI Operations Airlock (Door 1 Egress, Door 2 MCP & OpenAPI, J-Sigma, J-Decision, Post-Quantum .jflight)",
   "author": "J-Tech (Saudi Arabia)",
   "license": "Apache-2.0",
