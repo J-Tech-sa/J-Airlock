@@ -337,5 +337,6 @@ flowchart LR
 - **صفر تتبع والمادة 29 من نظام حماية البيانات الشخصية السعودي (PDPL Article 29):** تبدأ بوابة الخروج معطّلة افتراضياً (`0.0 B` خروج شبكي)، وتحجب اختبارات المستودع `14` سطحاً شبكياً عبر [`scripts/wan-egress-guard.mjs`](scripts/wan-egress-guard.mjs). استخدم دائماً بيانات اصطناعية `100%` في البلاغات والأمثلة وطلبات الدمج.
 - **الإبلاغ الأمني السري:** أبلغ عن أي ثغرات محتملة عبر [`SECURITY.md`](SECURITY.md) (`security@j-tech.sa`، استجابة أولية خلال `48h` وفرز خلال `5` أيام عمل) أو عبر [GitHub Security Advisories](https://github.com/J-Tech-sa/J-Airlock/security/advisories/new).
 - **الترخيص والإسناد والعلامات التجارية:** مرخّص بموجب [Apache License 2.0](LICENSE). راجع [`NOTICE`](NOTICE) لقائمة الإسناد الكاملة المشتقة من `pnpm-lock.yaml` (بما فيها `hono` و`yaml` و`zod` و`@modelcontextprotocol/sdk` و`@duckdb/node-api` الاختياري وخطوط `OFL-1.1`: `Inter` و`Alexandria` و`JetBrains Mono`)، وراجع [`TRADEMARKS.md`](TRADEMARKS.md) لإرشادات العلامات التجارية.
+- **المصدر والموقع الرسمي:** طُوّر بواسطة [**`J-Tech`**](https://starify.thej.sa/) في الرياض، المملكة العربية السعودية — [`https://starify.thej.sa/`](https://starify.thej.sa/).
 
 </div>

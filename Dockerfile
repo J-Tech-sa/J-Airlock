@@ -93,8 +93,8 @@ ENV NODE_ENV=production \
     J_AIRLOCK_AIRGAP_LOCK=1
 
 RUN set -eu; \
-  groupadd --system --gid 10001 jairlock; \
-  useradd --system --uid 10001 --gid 10001 --home-dir /nonexistent --no-create-home --shell /usr/sbin/nologin jairlock; \
+  groupadd --gid 10001 jairlock; \
+  useradd --uid 10001 --gid 10001 --no-log-init --home-dir /nonexistent --no-create-home --shell /usr/sbin/nologin jairlock; \
   mkdir -p /app/packages/airlock /app/packages/airlock-ui /app/packages/airlock-cli \
            /var/lib/j-airlock/state /var/lib/j-airlock/flight; \
   chown -R root:root /app; \
