@@ -36,7 +36,7 @@ To maintain consistent origin attribution and avoid confusion:
 - **Permitted (Nominative / Descriptive Use):** You may accurately refer to the unmodified upstream project or compatibility with J-Tech packages — for example, *"Built on J-Airlock (`@j-tech-sa/airlock`)"*, *"Forked from J-Tech-sa/J-Airlock"*, or *"Compatible with `J-Airlock` v1.x"* — and you must retain unmodified attribution notices when redistributing source or binaries in accordance with Apache License 2.0 Section 4.
 - **Prohibited Without Written Permission:**
   - Distribute modified forks, repackaged binaries, hosted services, or derivative packages under the **`J-Airlock`** or **`J-Tech`** names or logos.
-  - Publish unauthorized packages, register domains, container registries, or social handles under the **`@j-tech-sa/*`** or **`@j-tech/*`** npm scopes, or under names or branding confusingly similar to `J-Airlock`, `@j-tech-sa/airlock`, or `J-Tech`.
+  - Publish unauthorized packages, register domains, container registries, or social handles under the **`@j-tech-sa/*`** or **`@j-tech/*`** npm scopes, or under names or branding confusingly similar to `J-Airlock`, `@j-tech-sa/airlock*`, or `J-Tech`.
   - Imply certification, partnership, sponsorship, or official endorsement or origin from J-Tech (Saudi Arabia).
 
 For trademark inquiries, contact `legal@j-tech.sa` or visit `https://starify.thej.sa/`.
